@@ -13,7 +13,7 @@
 | --- | --- | --- | --- |
 | W1 | [01-architecture.md](01-architecture.md) | весь репозиторий: компоненты, границы привилегий, путь данных, карта модулей | готово |
 | W2 | [02-interfaces-and-protocol.md](02-interfaces-and-protocol.md) | `par_ctl.h/.c`, `par_calls.*`, `par_shortcuts.h`, `par_overlay_state.h`, `Modes.cs`, `UnhobbleX.cs`, `Overlay.cs` | готово |
-| W3 | `03-loader-core.md` | `physx_loader.c`, `par.c`, `par_prof.c`, `par_fps.c`, `par_bench.c`, `par_sound.c`, `par_bg.c` | в работе |
+| W3 | [03-loader-core.md](03-loader-core.md) | `physx_loader.c`, `par.c`, `par_ctl.c`, `par_calls.c`, `par_prof.c`, `par_fps.c`, `par_bench.c`, `par_sound.c`, `par_bg.c`, `par_load.h` | готово |
 | W4 | `04-loader-physx-versions.md` | `par_273*.c`, `par_280.c`, `par_283_tri.c`, `city_sph_capture.h` | не начато |
 | W5 | `05-loader-bl2.md` | `par_bl2*.c/.cpp`, `ux_fluid.h`, `bl2_*.h`, `settled_liquid.h`, `par_packet_clone.h` | не начато |
 | W6 | `06-loader-arc-mafia-metro-me.md` | `par_cloth.c`, `mafia_*.cpp/.h`, `par_metro_take.c`, `me_*.h`, `par_me_effects.cpp` | не начато |
