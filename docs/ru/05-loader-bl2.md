@@ -496,6 +496,32 @@ g_city_approx_active = g_city_approx_chunk и (fixture или effects_mode == 1)
 вызов функций и конструирование объектов. Самопрогон сверяется с замеренными значениями, то есть модуль сам себе
 тест на то, что offsets не разъехались.
 
+### 8.1 Лицо модуля: `par_bl2_ue3.h`
+
+Заголовок — это 48 строк объявлений, через которые весь нативный доступ оформлен как маленький API движка, а не как
+разбросанные магические смещения. Первая строка фиксирует главное ограничение: почти всё разрешено вызывать **только
+на игровом потоке**, кроме отметок в комментариях ([loader/par_bl2_ue3.h:1](../../loader/par_bl2_ue3.h#L1)). Тип
+`UeArray` — это `data`, `count`, `max`, и та же структура описывает `TArray`, и `FString` как массив `wchar_t`
+([loader/par_bl2_ue3.h:4](../../loader/par_bl2_ue3.h#L4)).
+
+| Группа | Объявления | Строки |
+| --- | --- | --- |
+| Признак сборки | `bl2_ue3_build_ok` — та самая Steam-сборка, измеренная на любых потоках; `bl2_ue3_install_hooks` | [:6-7](../../loader/par_bl2_ue3.h#L6) |
+| Имена | `ue_name_text` по индексу, `ue_find_name` по тексту, `ue_name` с суффиксом индекса, `ue_path` как «Package.Group.Object» | [:9-12](../../loader/par_bl2_ue3.h#L9) |
+| Обход графа | `ue_class`, `ue_outer`, `ue_outermost`, `ue_is_a` с учётом суперклассов, `ue_find_object`, `ue_find_class`, `ue_objects` на `GObjects`, `ue_alive` как слабая ссылка | [:13-20](../../loader/par_bl2_ue3.h#L13) |
+| Свойства | `ue_find_prop`, `ue_find_func` — свои или унаследованные; `ue_prop_offset`, `ue_prop_dim`, `ue_prop_size`, `ue_prop_extra`; `ue_dump_struct` для разработки | [:21-27](../../loader/par_bl2_ue3.h#L21) |
+| Поля | макрос `UE_FIELD` через `unsigned char*` и смещение | [:28](../../loader/par_bl2_ue3.h#L28) |
+| Хуки | `UE_PROCESS_EVENT`, `UE_CALL_FUNCTION`, `UE_ARGS` как биты; `ue_pre_fn` с ненулевым ответом отменяет оригинал; `ue_add_hook` — любой поток | [:30-33](../../loader/par_bl2_ue3.h#L30) |
+| Параметры и вызовы | `ue_params_size`, `ue_param`, `ue_param_at`, `ue_param_prop`, `ue_set_bool_param`, `ue_return_value`, `ue_call`, `ue_call_hooked` через вход `ProcessEvent`, чтобы хуки его увидели | [:35-42](../../loader/par_bl2_ue3.h#L35) |
+| Память движка | `ue_construct`, `ue_flags`, `ue_copy_authored` с ответом «нельзя копировать» для свойства, владеющего памятью, `ue_array_assign` как присваивает скрипт, `ue_free` и `ue_alloc` с нулём при неизвестном аллокаторе | [:43-48](../../loader/par_bl2_ue3.h#L43) |
+
+Три детали важны для надёжности. `ue_alive` проверяет объект по его индексу в таблице, поэтому это способ опознать
+освободившийся указатель без weak-ссылки движка ([loader/par_bl2_ue3.h:20](../../loader/par_bl2_ue3.h#L20)).
+`ue_copy_authored` возвращает ноль, если внутри есть свойство, владеющее памятью, и именно поэтому код сцены копирует
+только «авторские» простые значения ([loader/par_bl2_ue3.h:45](../../loader/par_bl2_ue3.h#L45)). И наконец
+`ue_alloc` честен: при неизвестном аллокаторе он возвращает ноль, а не лезет в чужую кучу
+([loader/par_bl2_ue3.h:48](../../loader/par_bl2_ue3.h#L48)).
+
 ## 9. par_bl2_scene.c — нативные тест-сцены панели
 
 Это порт `Scene`, `ManualScene` и `DemoTake` из Python-сценариев, шаг 6 документа `docs/BL2_NATIVE_EFFECTS.md`.

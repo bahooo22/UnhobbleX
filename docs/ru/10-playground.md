@@ -607,6 +607,32 @@ flowchart TD
 обратно `calls_par`, `last_woken`, `last_tasks` (`playground/standalone/playground.cpp:330`). То есть мини-игра —
 полноценный «клиент» того же контракта, что и патченные игры, и оверлей здесь показывает те же поля.
 
+### 11.1 Игрок и страховочный пол: `legacy_player.inl`, `deep_floor.inl`
+
+Файл включается внутрь `Physics` в `playground/standalone/playground.cpp:892`, поэтому все его функции — методы
+класса, а не свободные функции.
+
+| Функция | Якорь | Что решает |
+| --- | --- | --- |
+| `advanceMaxNoClip` | `playground/standalone/legacy_player.inl:1` | режим полёта сквозь стены: ограничение скорости на шаг |
+| `legacyFloor` | `playground/standalone/legacy_player.inl:7` | высота пола под глазами |
+| `legacyJumpSpeed` | `playground/standalone/legacy_player.inl:17` | прыжок — `6` метров в секунду, умноженные на `1.732050808`, а внутри нулевой гравитации берётся `zerog::jumpSpeed` |
+| `updateDeepFloorRespawn` | `playground/standalone/legacy_player.inl:18` | секунда контакта со страховочным полом до респавна |
+| `advanceLegacyPlayer` | `playground/standalone/legacy_player.inl:25` | весь шаг игрока: капсула, опора, наклоны, ловушка |
+
+Три решения здесь стоят того, чтобы их зафиксировать. Первое — пол считается по **настоящим треугольникам** уровня, а
+не по bounding box, потому что авторские меши имеют большие габариты с дырами внутри
+(`playground/standalone/legacy_player.inl:11-12`). Второе — из капсулы точка вырезается операциями clamp по каждой оси бокса
+(`playground/standalone/legacy_player.inl:43`), то есть препятствие проверяется как «ближайшая точка на коробке», а не как пересечение
+объёмов. Третье — тонкие домино и мелкие фрагменты реагируют на капсулу SDK, тогда как стены, крупное дерево и
+оснастка комнаты ограничивают ходьбу здесь же (`playground/standalone/legacy_player.inl:34-35`), а наклонные плиты долины считаются только
+полом: по ним луч ходит, но не упираются (`playground/standalone/legacy_player.inl:37`).
+
+`deep_floor.inl` — двадцать строк, ищущие настоящую ловушку по её авторской геометрии
+(`playground/standalone/deep_floor.inl:2`), и снимающие её (`playground/standalone/deep_floor.inl:8`); секунда отсчитывается **от первого касания**, даже если
+тело потом отскочило (`playground/standalone/deep_floor.inl:7`). Файл подключается на этапе сборки арены — `playground/standalone/playground.cpp:274`.
+Связка с игроком прямая: `updateDeepFloorRespawn` передаёт в этот модуль признак контакта.
+
 ## 12. Жизненный цикл воды: бюджет, сон, пробуждение
 
 Вода — самый дорогой ресурс, и вокруг неё построена отдельная учётная система. Каждой живой капле соответствует
@@ -674,6 +700,51 @@ SDK считает только представителя; при исчезн�
 центром и поиском ближайшей по взгляду (`playground/standalone/demo_stations.h:12`), и делят один бюджет частиц
 — то есть переключение станции не сбрасывает воду, а продолжает её симуляцию.
 
+### 13.1 Рендер-слой сцен: девять подключаемых файлов
+
+Каждая сцена имеет свой файл рисования, и все они включаются **внутрь** одного класса, поэтому порядок включений
+задаёт видимость имён: `demo_render.inl` вызывает `glassShard` и `houseFixtures`, потому что подключён раньше них.
+
+| Файл | Ключевые функции | Куда подключён |
+| --- | --- | --- |
+| `legacy_render.inl` | `objectBounds`, `bodyInView`, `legacyGeometry`, `legacySky`, `legacyWorld` и два GLSL-шейдера внутри строки | `playground/standalone/playground.cpp:1134` |
+| `debris_render.inl` | `meshes`, `writeRock`, `refreshRocks`, `drawRocks` | `playground/standalone/legacy_render.inl:2` |
+| `demo_render.inl` | `ensureDemoFont`, `demoText`, `grassGround`, `openFloor`, `demoSolid`, `demoFixtures`, `zerogFixtures`, `demoGlass` | `playground/standalone/legacy_render.inl:3` |
+| `hurricane_render.inl` | `hurricaneFixtures` и спиральные ленты ветра | `playground/standalone/legacy_render.inl:4` |
+| `waterfall_render.inl` | `noise`, `shade`, `top`, `side`, `block`, `plate`, `boulder`, `cone`, `tree`, `waterfallFixtures`, `waterfallSign` | `playground/standalone/legacy_render.inl:5` |
+| `glass_render.inl` | `glassShard`, `glassShadowCasters` | `playground/standalone/demo_render.inl:1` |
+| `workshop_render.inl` | `shopColor`, `shopFixed`, `shopBox`, `workshopSolid`, `workshopFixed`, `workshopSign`, `ensurePuffTexture`, `workshopEffects` | `playground/standalone/demo_render.inl:35` |
+| `house_render.inl` | `houseFixtures` — восемь строк, подход к отредактированному острову со стороны отрицательной `Z` | `playground/standalone/demo_render.inl:114` |
+| `combat_render.inl` | `orb`, `iceBody`, `combatBody`, `gravityBombEffect`, `combatEffects` | `playground/standalone/playground.cpp:1133` |
+
+```mermaid
+flowchart TD
+    A["playground.cpp включает combat_render и legacy_render"] --> B["legacy_render.inl"]
+    B --> C["debris_render.inl - один общий буфер вершин"]
+    B --> D["demo_render.inl"]
+    D --> E["glass_render.inl"]
+    D --> F["workshop_render.inl"]
+    D --> G["house_render.inl"]
+    B --> H["hurricane_render.inl"]
+    B --> I["waterfall_render.inl"]
+```
+
+Три принципа, которые эти файлы повторяют разными словами. Первый — статичное кешируется в display list и
+перестраивается только когда изменение реально: оснастка демки меняется при переключении тумблера
+(`playground/standalone/demo_render.inl:61-62`), цех — только когда взрыв освободил полки (`playground/standalone/workshop_render.inl:1-4`). Второй — оседающие
+камни не требуют работы процессора каждый кадр: у каждой горы свой фиксированный слот в общем буфере, и он
+переписывается лишь при изменении (`playground/standalone/debris_render.inl:1-2`), а покоившийся камень погружается в землю, пока сжимается
+(`playground/standalone/debris_render.inl:25`). Третий — прозрачное рисуется без записи глубины, чтобы реконструкция поверхности воды
+видела сквозь переднюю стенку (`playground/standalone/demo_render.inl:100-101`), и осколки стекла попадают в карту теней тем же способом,
+что и капли: после копирования глубины только по телам (`playground/standalone/glass_render.inl:12-13`).
+
+Отсечение видно в двух местах с разной строгостью: `bodyInView` отсекает тела по локальной ограничивающей сфере,
+построенной один раз (`playground/standalone/legacy_render.inl:7-9`, `playground/standalone/legacy_render.inl:17`), но кролики и лёд рисуют свои меши сами и
+потому не отсекаются никогда (`playground/standalone/legacy_render.inl:15-16`). Небо — полная сфера вокруг всей карты с фиксированным
+направлением (`playground/standalone/legacy_render.inl:34-36`), а шейдер неба инвертирует матрицу вида, чтобы скайбокс следовал за взглядом,
+но не за положением (`playground/standalone/legacy_render.inl:68`). Запас по глубине теней растёт вместе с шагом карты, иначе на плоских
+поверхностях появляются диагональные полосы (`playground/standalone/legacy_render.inl:79-80`).
+
 ## 14. Боевой контур: снаряды, эффекты, лёд, вакуум
 
 ```mermaid
@@ -707,6 +778,33 @@ flowchart TD
 Вакуум-пушка работает в радиусе `20 * sqrt(clamp(strength, 0.5, 2))` (`playground/standalone/vacuum_gun.inl:1`),
 не трогает струю, пересекающую сопло (`playground/standalone/vacuum_gun.inl:11`), и будит воду вокруг себя так,
 чтобы «всасывание» выглядело как движение, а не как исчезновение.
+
+### 14.1 Тела и бюджеты боя: `combat_physics.inl`
+
+Двести четырнадцать строк, подключённых внутрь `Physics` (`playground/standalone/playground.cpp:268`), и первая же
+строка файла задаёт правило всего модуля: каждый метод работает **между** завершёнными шагами SDK на потоке
+владельца симуляции, а рендер потребляет только скопированные позы и эффекты
+(`playground/standalone/combat_physics.inl:1-2`).
+
+| Механизм | Значение | Якорь |
+| --- | --- | --- |
+| `transientLimit` | 6000 при уровне 3, 900 при уровне 2, иначе 1800 переходящих тел | `playground/standalone/combat_physics.inl:3` |
+| `transientCount` | подсчёт по `count_if` среди боксов | `playground/standalone/combat_physics.inl:4` |
+| `makeTransientRoom` | освобождает место под новый тип тела; держимые предметы и активные запасы гранат не вытесняются, сначала самый старый мусор, затем старый шар | `playground/standalone/combat_physics.inl:5-8` |
+| `spawnBody`, `buildArena`, `removeBody` | создание, арена и удаление вместе с mesh и льдом | `playground/standalone/combat_physics.inl:15-28` |
+| `debris` | осколки разлетаются конусом от нормали поверхности, а не во все стороны | `playground/standalone/combat_physics.inl:29-30` |
+| `field`, `explosion` | силовое поле внутрь или наружу, взрыв с направлением и радиусом по умолчанию 3.8 | `playground/standalone/combat_physics.inl:41-62` |
+| `trace`, `surfaceNormal` | трассировка до индекса тела; нормаль берётся по граням бокса, а меши и реквизит проверяются по габаритам | `playground/standalone/combat_physics.inl:69-84` |
+| `vacuumCoreCap` | 2200 «сердечников» при уровне 3, 1500 при уровне 2, **ноль** при уровне 1 и 0 | `playground/standalone/combat_physics.inl:92` |
+
+Два места здесь прямо связаны с тем, почему режимы несопоставимы напрямую. Первое — комментарий про ядро 2010 года:
+оно способно удержать входные данные обновления до `fetchResults`, поэтому батчи держатся живыми и ограниченными, а
+внутрь SDK не передаются указатели на стеке и временный буфер (`playground/standalone/combat_physics.inl:50-51`).
+Второе — про вакуум в режимах Plus и Max: плотные локальные группы заменяются одной настоящей частицей SDK и семью
+видимыми спутниками, причём PhysX 2.8 не умеет дать представителю ни дополнительную массу, ни радиус, и автор прямо
+называет это визуальным приближением, а не взвешенной SPH-частицей
+(`playground/standalone/combat_physics.inl:89-91`). Для замеров этапа D это значит, что «одинаковое число частиц» в
+двух режимах — не одинаковая физика, и сравнивать надо хеш состояния, а не счётчик.
 
 ## 15. Рендер воды, оверлей и взгляд
 
@@ -766,6 +864,70 @@ classDiagram
 Отсечение невидимого (`view_culling.h`) построено из GL-матриц: шесть плосостей объёма видимости, проверки сферы,
 бокса и «есть ли вода в кадре» с запасом два метра (`playground/standalone/view_culling.h:12`), и комментарий прямо
 говорит, что в симуляцию это не вмешивается — то есть отсечение не меняет хеш.
+
+### 15.1 Оружие: геометрия, часы, готовые позы
+
+`weapon_mesh.h` строит низкополигональный брандспойт и держащую его руку **в пространстве камеры**, соплом в
+отрицательную `Z` (`playground/standalone/weapon_mesh.h:1-2`). Всю лепку делают семь примитивов: `triangle`, `quad`,
+`ring`, `bridge`, `cap`, `loft`, `shell` и ещё `limb`, `barrel`, `finger`
+(`playground/standalone/weapon_mesh.h:10-48`), а сечение восьмиугольное — намеренно «гранёная игрушка»
+(`playground/standalone/weapon_mesh.h:5-6`). Секция задаётся шестью числами `z, x, y, hx, hy, bevel`
+(`playground/standalone/weapon_mesh.h:26-27`), то есть форма оружия — это таблица, а не модельный файл.
+
+`weapon_animation.h` — часы анимации на стороне рендера, и первая строка файла гарантирует: на тайминг физики и на
+бенчмарк они не влияют (`playground/standalone/weapon_animation.h:3`). Структура хранит `clock`, момент последнего
+выстрела, времена осмотра и отдачи, величину отдачи и степень «непрерывного режима»
+(`playground/standalone/weapon_animation.h:4-17`); `continuous` отличает воду и лёд от разовых выстрелов
+(`playground/standalone/weapon_animation.h:18`), `fireVacuum` игнорирует повторный выстрел, если с начала отдачи не
+прошло `0.14` секунды (`playground/standalone/weapon_animation.h:25`).
+
+`animated_weapon.h` добавляет запечённые позы: `Part` несёт имя, вершины, базовую матрицу и два списка отображения,
+`Clip` — число кадров и вектор поз (`playground/standalone/animated_weapon.h:7-8`), а комментарии объясняют зачем —
+готовые матрицы сохраняют привязку костей из Blender, не связывая частоту рисования с частотой симуляции
+(`playground/standalone/animated_weapon.h:3-4`). Выборка позы идёт через `sample` и `weighted`, осмотр и альтернативный
+хват — через `inspectPose`, `motionPose`, `beginAlternate`, `endAlternate`, `beginInspect`, `cancelInspect`
+(`playground/standalone/animated_weapon.h:31-70`); точка выхода струи и её направление — `muzzle` и
+`muzzleDirection` (`playground/standalone/animated_weapon.h:80-81`). `compile` создаёт по одному списку отображения на
+часть и на каждый из двух режимов сглаживания (`playground/standalone/animated_weapon.h:82`), откуда рисуют `draw` и
+`drawVacuum` (`playground/standalone/animated_weapon.h:88-90`).
+
+### 15.2 Ассеты: кролик из PLY и текстуры через системный декодер
+
+`rabbit_mesh.h` читает **пользовательский** ASCII PLY и прямо говорит, что это рантайм-данные, а не исходники репозитория,
+причём рендер и cooking PhysX потребляют одни и те же масштабированные треугольники
+(`playground/standalone/rabbit_mesh.h:1-2`). Отсутствие файла даёт внятный отказ с подсказкой про `-BunnyMesh`
+(`playground/standalone/rabbit_mesh.h:8`), центр и масштаб считаются по нижней и верхней границам так, что нижняя
+плоскость становится нулевой (`playground/standalone/rabbit_mesh.h:22-30`), а каждая грань проверяется на выход
+индекса за число вершин (`playground/standalone/rabbit_mesh.h:34`).
+
+`legacy_textures.inl` использует декодер изображений Windows, чтобы сохранить оригинальные упакованные PNG и JPEG без
+Blender и без зависимостей от Python (`playground/standalone/legacy_textures.inl:1-2`). Файл, который не использует ни
+один материал (в оригинальной сцене лежала ненужная карта норм), ни поставляется, ни грузится
+(`playground/standalone/legacy_textures.inl:10`), строки пикселей читаются `CopyPixels` с шагом `w*4`
+(`playground/standalone/legacy_textures.inl:18`), затем картинка переворачивается, потому что WIC идёт сверху вниз, а
+UV у Blender — снизу вверх (`playground/standalone/legacy_textures.inl:19-20`). Небо с пламенем дополнительно
+подготавливается: подпись гасится, правый край растворяется в левом, чтобы картина замыкалась без шва
+(`playground/standalone/legacy_textures.inl:22-26`).
+
+### 15.3 Визуальные частицы: GPU-реконструкция без возврата в решатель
+
+`visual_particles.h` подключается внутри рендера воды (`playground/standalone/water_renderer.h:85`) и начинается с
+границы ответственности: пространственный хеш на GPU даёт локальные средние и эллипсоиды ковариации, ни позиции, ни оси
+обратно в решатель CPU PhysX не попадают, и реализация не зависит от кода SDK FleX
+(`playground/standalone/visual_particles.h:1-3`).
+
+| Слой | Что объявлено | Якорь |
+| --- | --- | --- |
+| Формат | `InputParticle` из трёх `vec4` и `VisualParticle` из шести — центр и три оси, `info`, `motion` | `playground/standalone/visual_particles.h:6-7` |
+| Ячейка и бакет | `cellFor` делит координату на размер ячейки, `bucket` смешивает оси множителями 73856093, 19349663, 83492791 и маску 65535 | `playground/standalone/visual_particles.h:14-15` |
+| Compute | обнуление 65536 заголовков, заполнение цепочек, сведение по соседним ячейкам | `playground/standalone/visual_particles.h:18-25` |
+| Форма | быстрая вода растягивается вдоль движения, слои струи перекрываются вместо дисков; растяжение меняет ширину на длину, объём сохраняется | `playground/standalone/visual_particles.h:41-60` |
+| Хост | `VisualParticles` с `Input`, `Record`, `compile`, `initialize`, шаблонные `prepare` и `validate`, `draw` | `playground/standalone/visual_particles.h:123-169` |
+
+`prepare` принимает 64-битный ключ и потому переиспользует буфер только при совпадении поколения частиц
+(`playground/standalone/visual_particles.h:150`), а `validate` шаблоном проверяет входной массив в тех же границах, что
+и загрузка (`playground/standalone/visual_particles.h:169`). Для самопрогона это означает простое, но важное: картинка
+воды может меняться, а хеш симуляции — нет.
 
 ## 16. Тактование и адаптивная частота шага
 
@@ -880,6 +1042,31 @@ flowchart TD
 `PhVec3` и `PhMat34`; `standalone_cloth` — семь механических свойств ткани и стоимость наблюдения за тремя
 занавесками по 529 узлов.
 
+### 18.1 Графический самопрогон: `legacy_graphics_test.inl`
+
+Сто девяносто три строки, подключённые рядом с точкой входа `WinMain` (`playground/standalone/playground.cpp:1765`), и
+пять проверок, из которых состоит флаг `--graphics-test`.
+
+| Проверка | Якорь | Что сравнивается |
+| --- | --- | --- |
+| `skyGraphicsTest` | `playground/standalone/legacy_graphics_test.inl:1` | небо рисуется и различается между пресетами |
+| `iceGraphicsTest` | `playground/standalone/legacy_graphics_test.inl:15` | лёд: прозрачность и грани |
+| `extensionGroundGraphicsTest` | `playground/standalone/legacy_graphics_test.inl:39` | расширенные полы, в том числе страховочный глубокий |
+| `viewCullingGraphicsTest` | `playground/standalone/legacy_graphics_test.inl:57-58` | кадры с отсечением и без него **обязаны совпадать**; строки под оверлеем пропускаются, потому что живые числа меняются между кадрами |
+| `legacyGraphicsTest` | `playground/standalone/legacy_graphics_test.inl:70` | основной прогон сцены |
+
+Технически прогон интересен двумя приёмами. Быстрый замах стволом и кадры **между** шагами физики, при которых дульная
+точка ушла дальше, проверяются отдельно (`playground/standalone/legacy_graphics_test.inl:111`) — это единственный
+способ поймать рассинхрон рендера и симуляции. Дальше идут открытая площадка: мост от острова «ураган», затем
+кроличий тир (`playground/standalone/legacy_graphics_test.inl:170`), затем пресеты графики, где каждый уровень обязан
+рисоваться чисто, а лёгкие — стоить видеокарте меньше
+(`playground/standalone/legacy_graphics_test.inl:176`), и наконец каждый шаг карты теней вместе с минимальным
+разрешением: кадры чистые и отличаются друг от друга (`playground/standalone/legacy_graphics_test.inl:184`).
+
+Вывод для этапа D: отсечение здесь **только** про рисование, поэтому включение и выключение отсечения на 3060 Ti
+меняет нагрузку GPU, но не меняет хеш симуляции — то есть замеры «fps с отсечением» и «мс физики» несмешиваемы и
+заносятся в разные колонки журнала.
+
 ## 19. Сборка, ctest, аргументы запуска
 
 ```mermaid
@@ -935,6 +1122,26 @@ flowchart LR
 | `Physics::hash` | `playground/standalone/playground.cpp:347` | `Benchmark`, self-test | единая мера эквивалентности режимов |
 | `results\steps.csv`, `summary.json` | `playground/standalone/playground.cpp:465` | этап B и D, отчёты | машиночитаемый журнал ABBA |
 | аргументы `WinMain` | `playground/standalone/playground.cpp:1768` | панель, CI, ручные прогоны | headless-режимы для всех сцен |
+
+### 20.1 Горячие клавиши: `project_shortcuts.h`
+
+Тринадцать строк, которые делают мини-игру частью экосистемы панели: файл использует сохранённые панелью привязки, но
+обрабатывает сообщения **своего** окна, поэтому ни глобального опроса клавиатуры, ни ввода с рабочего стола нативной
+мини-игре не нужно (`playground/standalone/project_shortcuts.h:1-2`), а подключён он самым первым —
+`playground/standalone/playground.cpp:41`.
+
+| Функция | Якорь | Логика |
+| --- | --- | --- |
+| `matches` | `playground/standalone/project_shortcuts.h:4` | слот активен по флагу `PK_ENABLED` и совпадают клавиша с модификаторами |
+| `actionFor` | `playground/standalone/project_shortcuts.h:5` | перебор четырёх слотов, вернуть действие |
+| `action` | `playground/standalone/project_shortcuts.h:6` | читает четыре привязки через `par_shortcut` — то есть через тот же экспорт loader'а, что и оверлей |
+| `flightMatches` | `playground/standalone/project_shortcuts.h:7` | для полётного режима сравнивается только клавиша, без модификаторов |
+| `name` | `playground/standalone/project_shortcuts.h:8` | человекочитаемое имя действия, если слот включён |
+
+Здесь важны две границы. Мини-игра **не** хранит свои настройки клавиш: она читает общий блок, и это значит, что
+правка привязки в панели сразу видна в игре, а поведение `flightMatches` без модификаторов — осознанный компромисс для
+режима полёта. И то, что игра обращается к `par_shortcut`, подтверждает связь слоёв: стендовый тест оверлея и клавиш
+возможен без запущенной игры, на одной мини-игре (пункт D4).
 
 ## 21. Риски и находки
 
