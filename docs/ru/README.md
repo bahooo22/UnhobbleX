@@ -20,7 +20,7 @@
 | W7 | [07-overlay.md](07-overlay.md) | `par_overlay.c/.h`, `par_overlay_gfx.c/.h`, `par_overlay_dxgi.c`, `par_overlay_state.c/.h`, `par_overlay_font.h`, `par_shortcuts.h` — 9 файлов, 3 148 строк | готово |
 | W8 | [08-panel.md](08-panel.md) | `tools/UnhobbleX/*.cs` — 15 файлов, 9 839 строк: `Program`, `MainForm`, `Block`, `ModeView`, `Installer`, `GameDiscovery`, `SceneLauncher`, `BenchmarksView`, `OverlayConfig`, `ShortcutSettings`, `CpuTopology` | готово |
 | W9 | `09-scripts-and-scenes.md` | `scripts/*.ps1`, `tools/*.ps1/.py`, `SceneCatalog.json`, `release/` | готово |
-| W10 | `10-playground.md` | `playground/standalone/*`, `playground/independent/*` | не начато |
+| W10 | [10-playground.md](10-playground.md) | `playground/standalone/*` — 80 файлов, 7 659 строк, `playground/independent/*` — 12 файлов, 635 строк: `phys.h`, `phys_jolt.cpp`, `ip::Fluid`, `ClothSolver`, `WorkerPool`, сцены, self-test | готово |
 | W11 | `11-findings.md` | сводный реестр находок по всем волнам | не начато |
 
 Отдельные документы поддержки стенда:
