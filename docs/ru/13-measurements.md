@@ -83,7 +83,8 @@ flowchart LR
 | Графический self-test | `StandalonePlayground --graphics-test` | `playground/standalone/playground.cpp:1784` | не запущено |
 | Тесты решателей | `IndependentFluidTest`, `IndependentWorldTest`, `StandalonePhysTest`, `StandaloneClothTest` | `playground/independent/CMakeLists.txt:38`, `playground/independent/CMakeLists.txt:41`, `playground/independent/CMakeLists.txt:56`, `playground/independent/CMakeLists.txt:58` | не запущено |
 | Прогон ctest | `ctest` в каталоге сборки | цели из `playground/independent/CMakeLists.txt` | не запущено |
-| Базис потоков | `IndependentFluidBench` с двумя аргументами: потоки и частицы, значения 1…8 | `playground/independent/fluid_bench.cpp:13`, цель `playground/independent/CMakeLists.txt:44` | не запущено |
+| Базис потоков, жидкость | `IndependentFluidBench`: первый аргумент — потоки, второй и каждый следующий — цель частиц, минимум два аргумента (`playground/independent/fluid_bench.cpp:13-14`); значения потоков 1…8 | цель `playground/independent/CMakeLists.txt:44`; пул мира в бенче зашит на 12 (W10-21), поэтому аргумент потоков масштабирует только решатель жидкости | не запущено |
+| Базис потоков, сцена | `StandalonePlayground --particles 12000 --threads N` и остальные флаги панели | `playground/standalone/playground.cpp:1803` — `--particles`, диапазон 1000–30000; `playground/standalone/playground.cpp:1807` — `--threads`, значение 0–32 и не выше лимита процессора (`playground/standalone/playground.cpp:1772`); каноническая строка аргументов панели `tools/UnhobbleX/MiniGame.cs:25` | не запущено |
 | Пресет AVX2 | тот же бенч после сборки с `-DUX_NATIVE=ON` | `playground/independent/CMakeLists.txt` | не запущено |
 | Сборка после починки Jolt | `playground/independent/build.bat` и `BuildAll.bat --no-pause` | журнал `build-pg.log` в `G:/tmp/physx/` | отложено |
 
@@ -125,5 +126,12 @@ flowchart LR
   строки разница между «до» и «после» может оказаться просто другим фоновым процессом.
 - **32-битное адресное пространство.** Вытеснение выделенной памяти в процесс игры даёт задержки, а не отказ, поэтому
   нехватка памяти проявится как рост миллисекунд, а не как падение.
+- **Бенч потоков масштабирует только решатель.** `IndependentFluidBench` создаёт мир как `World world(12)`
+  (`playground/independent/fluid_bench.cpp:15`), а конструктор мира открывает пул Jolt из `n-1` работников
+  (`playground/independent/world.h:46`); аргумент командной строки через `setThreads` меняет только пул решателя
+  жидкости (`playground/independent/fluid_solver.h:70`). На этом стенде мир получает одиннадцать работников на четыре
+  ядра, поэтому числа этого бенча описывают решатель, а не сцену целиком (находка W10-21). Базис сцены снимается
+  `StandalonePlayground --particles 12000 --threads N`, где `--threads` доходит до `settings.threads`
+  (`playground/standalone/playground.cpp:1807`).
 - **Гейт простоя не отменяется.** Прогон «заодно» с другой задачей ломает и правило хозяина, и сопоставимость чисел:
   оба прогона нужно вести в простое и с ручным замером фона.
