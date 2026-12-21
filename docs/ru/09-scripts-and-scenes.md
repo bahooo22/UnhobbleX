@@ -49,8 +49,8 @@
 
 ## 2. Площадь волны и как она измерялась
 
-Список файлов и число строк сняты `wc -l` по дереву форка в этом же ходе, до записи документа. Всего 29 файлов,
-**5 397 строк**.
+Список файлов и число строк сняты по дереву форка в этом же ходе, до записи документа: `wc -l`, а для файла, записанного одной строкой без перевода в конце, — фактическое число строк. Всего 34 файла,
+**5 577 строк**.
 
 | Группа | Файлы | Строки |
 | --- | --- | --- |
@@ -58,7 +58,8 @@
 | Точка входа и общая библиотека | `scripts/FixPhysx_SceneLauncher.ps1` 335, `tools/SceneDisplay.ps1` 280, `tools/GamePaths.ps1` 59 | 674 |
 | Сценарии сцен | `Metro_TestScene.ps1` 532, `BL2_StressScene.ps1` 452, `ArkhamCity_Benchmark.ps1` 421, `ArkhamGOTY_Benchmark_Direct_TEST.ps1` 319, `Mafia2_TestMode3.ps1` 298, `ME_TestMode3.ps1` 226, `Cryo_TestScene.ps1` 139, `ME_EnableEnhanced.ps1` 96, `BL2_EnableEnhanced.ps1` 35 | 2 518 |
 | Релизный конвейер и guard | `tools/release.py` 408, `tools/audit_public_release.py` 190, `release/verify_resources.ps1` 40, `release/run_checks.ps1` 12 | 650 |
-| Вспомогательные инструменты | `tools/me_glass_asset.ps1` 158, `tools/me_quick_launch.ps1` 125, `tools/vsenv.bat` 11 | 294 |
+| Вспомогательные инструменты | `tools/me_glass_asset.ps1` 158, `tools/me_quick_launch.ps1` 125, `tools/PhysXCallCapture.cs` 91, `tools/vsenv.bat` 11 | 385 |
+| Манифесты реплеев | `scripts/takes/bl2_fridge.json` 1, `mafia2_distillery.json` 13, `mafia2_distillery_targets.json` 18, `metroll_revolution_wall.json` 57 | 89 |
 | Тесты границы и логики | `scripts/mode_switch_test.cs` 360, `scripts/test_release.py` 307, `scripts/test_release_privacy.py` 93, `scripts/test_shortcuts.ps1` 101, `scripts/test_game_paths.ps1` 30, `scripts/shortcuts_test.c` 38, `scripts/build_shortcuts_test.bat` 8, `scripts/Show-OffscreenForm.ps1` 22 | 959 |
 
 Три наблюдения по структуре площади. Первый: суммарный объём исполнительских сценариев больше, чем весь код панели
