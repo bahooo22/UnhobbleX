@@ -16,7 +16,7 @@
 | W2 | [02-interfaces-and-protocol.md](02-interfaces-and-protocol.md) | `par_ctl.h/.c`, `par_calls.*`, `par_shortcuts.h`, `par_overlay_state.h`, `Modes.cs`, `UnhobbleX.cs`, `Overlay.cs` | готово |
 | W3 | [03-loader-core.md](03-loader-core.md) | `physx_loader.c`, `par.c`, `par_ctl.c`, `par_calls.c`, `par_prof.c`, `par_fps.c`, `par_bench.c`, `par_sound.c`, `par_bg.c`, `par_load.h` | готово |
 | W4 | [04-loader-physx-versions.md](04-loader-physx-versions.md) | `par_273*.c`, `par_280.c`, `par_283_tri.c`, `city_sph_capture.h` | готово |
-| W5 | [05-loader-bl2.md](05-loader-bl2.md) | `loader/par_bl2*.c/.cpp/.h`, `ux_fluid.h`, `ux_fluid_visual.inl`, `bl2_*.h`, `settled_liquid.h`, `par_packet_clone.h` — 25 файлов, 11 014 строк | готово |
+| W5 | [05-loader-bl2.md](05-loader-bl2.md) | `loader/par_bl2*.c/.cpp/.h`, `ux_fluid.h`, `ux_fluid_visual.inl`, `bl2_*.h`, `settled_liquid.h`, `par_packet_clone.h`, `city_sph_capture.h` — 26 файлов, 11 033 строки | готово |
 | W6 | [06-loader-arc-mafia-metro-me.md](06-loader-arc-mafia-metro-me.md) | `par_cloth.c`, `mafia_*.cpp/.h`, `par_metro_take.c`, `me_*.h`, `par_me_effects.cpp` — 17 файлов, 5 262 строки | готово |
 | W7 | [07-overlay.md](07-overlay.md) | `par_overlay.c/.h`, `par_overlay_gfx.c/.h`, `par_overlay_dxgi.c`, `par_overlay_state.c/.h`, `par_overlay_font.h`, `par_shortcuts.h` — 9 файлов, 3 148 строк | готово |
 | W8 | [08-panel.md](08-panel.md) | `tools/UnhobbleX/*.cs` — 15 файлов, 9 839 строк: `Program`, `MainForm`, `Block`, `ModeView`, `Installer`, `GameDiscovery`, `SceneLauncher`, `BenchmarksView`, `OverlayConfig`, `ShortcutSettings`, `CpuTopology` | готово |

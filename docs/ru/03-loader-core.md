@@ -1,6 +1,6 @@
 # Волна W3 — ядро loader'а: подстановка DLL, хуки, пул потоков, наблюдение
 
-Покрытие: [loader/physx_loader.c](../../loader/physx_loader.c) (507 строк), [loader/par.c](../../loader/par.c) (1205),
+Покрытие: [loader/physx_loader.c](../../loader/physx_loader.c) (506 строк), [loader/par.c](../../loader/par.c) (1205),
 [loader/par_ctl.c](../../loader/par_ctl.c) (инициализация блока), [loader/par_prof.c](../../loader/par_prof.c) (181),
 [loader/par_fps.c](../../loader/par_fps.c) (430), [loader/par_bg.c](../../loader/par_bg.c) (300),
 [loader/par_sound.c](../../loader/par_sound.c) (46), [loader/par_bench.c](../../loader/par_bench.c) (46),

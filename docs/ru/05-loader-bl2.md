@@ -8,7 +8,7 @@ effect-пакетов, многопоточный SPH, доступ к объе�
 Исходники волны: `loader/par_bl2.c`, `loader/par_packet_clone.h`, `loader/par_bl2_sph.c`,
 `loader/par_bl2_ue3.c`, `loader/par_bl2_scene.c`, `loader/par_bl2_live*.c`, `loader/par_bl2_liquid.cpp`,
 `loader/par_bl2_ownfluid.cpp`, `loader/bl2_*.h`, `loader/ux_fluid.h`, `loader/ux_fluid_visual.inl`,
-`loader/settled_liquid.h`, `loader/city_sph_capture.h` — всего 23 файла, около 9 800 строк.
+`loader/settled_liquid.h`, `loader/city_sph_capture.h` — всего 26 файлов, 11 033 строки.
 
 ## Содержание
 

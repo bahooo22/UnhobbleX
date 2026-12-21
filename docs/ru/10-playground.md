@@ -91,20 +91,20 @@ flowchart LR
 | `playground/standalone/phys_jolt.cpp` | 289 | единственная реализация интерфейса `Ph*` поверх Jolt |
 | `playground/standalone/phys.h` | 161 | проектный интерфейс: типы, дескрипторы, классы |
 | `playground/standalone/integrated_overlay.inl` | 110 | нативная OpenGL-презентация карточек оверлея |
-| `playground/standalone/legacy_scene.h` | 92 | арена 2014 года: меши, текстуры, лучи |
-| `playground/standalone/workshop.h` | 84 | генератор сцены Workshop со своим seed |
+| `playground/standalone/legacy_scene.h` | 86 | арена 2014 года: меши, текстуры, лучи |
+| `playground/standalone/workshop.h` | 119 | генератор сцены Workshop со своим seed |
 | `playground/standalone/water_lifecycle.inl` | 129 | бюджет воды, сон и пробуждение, реестр записей |
-| `playground/standalone/ice_surface.inl` | 89 | маршировка поля по тетраэдрам в фасетчатую поверхность |
+| `playground/standalone/ice_surface.inl` | 71 | маршировка поля по тетраэдрам в фасетчатую поверхность |
 | `playground/independent/fluid_solver.h` | 157 | решатель SPH-подобной жидкости |
 | `playground/independent/world.h` | 110 | мир Jolt, авторские расширения плана |
 | `playground/independent/fluid_test.cpp` | 68 | ctest-проверки решателя воды |
 | `playground/independent/arena.h` | 47 | парсер `.uxb` |
-| `playground/independent/CMakeLists.txt` | 54 | цели, флаги, четыре теста |
+| `playground/independent/CMakeLists.txt` | 66 | цели, флаги, четыре теста |
 | `playground/standalone/shooter.h` | 36 | типы тел, эффекты, бомбы, статистика |
 | `playground/standalone/parallel.h` | 39 | `WorkerPool` |
 | `playground/standalone/cloth_solver.h` | 40 | PBD-ткань |
 | `playground/standalone/cloth_test.cpp` | 71 | ctest-проверки ткани |
-| `playground/standalone/water_gun.h` | 60 | боеприпасы, `Player`, без обращений к SDK |
+| `playground/standalone/water_gun.h` | 106 | боеприпасы, `Player`, без обращений к SDK |
 | `playground/standalone/zerog.h` | 19 | геометрия станции невесомости |
 | `playground/standalone/step_rate.h` | 19 | адаптивная частота шага |
 | `playground/standalone/view_culling.h` | 26 | объём видимости из GL-матриц |

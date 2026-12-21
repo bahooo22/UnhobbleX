@@ -72,12 +72,12 @@ BuildAll.bat --no-pause
 | `loader/build.bat` | зовёт `tools/vsenv.bat` и выходит при ошибке | `loader/build.bat:4` |
 | `loader/build.bat` | собирает звук через `rc` в `par_sound.res` | `loader/build.bat:10` |
 | `loader/build.bat` | добавляет локальный рекордер BL2, только если файл на месте | `loader/build.bat:12` |
-| `loader/build.bat` | один вызов `cl` на 36 файлов: `/O2 /MT /EHsc /LD /W3` | `loader/build.bat:13` |
+| `loader/build.bat` | один вызов `cl` на 35 файлов: `/O2 /MT /EHsc /LD /W3` | `loader/build.bat:13` |
 | `tools/UnhobbleX/build.bat` | `setlocal`, поэтому переменные не текут наружу | `tools/UnhobbleX/build.bat:2` |
 | `tools/UnhobbleX/build.bat` | зовёт `tools/vsenv.bat` с подавленным выводом | `tools/UnhobbleX/build.bat:9` |
 | `tools/UnhobbleX/build.bat` | если задан `VSROOT` и есть Roslyn — берёт его | `tools/UnhobbleX/build.bat:10` |
 | `tools/UnhobbleX/build.bat` | иначе запасной путь: Framework `v4.0.30319` | `tools/UnhobbleX/build.bat:11` |
-| `tools/UnhobbleX/build.bat` | один вызов `csc` на 17 файлов C# | `tools/UnhobbleX/build.bat:18` |
+| `tools/UnhobbleX/build.bat` | один вызов `csc` на 15 файлов C# | `tools/UnhobbleX/build.bat:18` |
 | `BuildAll.bat` | loader, затем панель, затем копия панели в `dist` | `BuildAll.bat:5` |
 | `BuildAll.bat` | остановка при первой ошибке каждого шага | `BuildAll.bat:8` |
 | `playground/independent/build.bat` | ищет VS через `vswhere` и зовёт `vcvars64.bat` | `playground/independent/build.bat:5` |
@@ -99,7 +99,7 @@ BuildAll.bat --no-pause
 процессе игры, где безопасные варианты CRT требуют буферы и меняют поведение при переполнении. Править их в этапе D
 не нужно; но при чтении журнала легко принять 60 строк за признак сломанной сборки, поэтому число зафиксировано здесь.
 
-Второй момент, который стоит знать тому, кто будет читать журнал: loader собирается одним вызовом `cl` на все 36
+Второй момент, который стоит знать тому, кто будет читать журнал: loader собирается одним вызовом `cl` на все 35
 файлов, без проекта и без раздельных правил. Это значит, что любое предупреждение видно сразу после компиляции всего
 блока, а переиспользовать объект-файл между вариантами сборки нельзя.
 
@@ -271,7 +271,7 @@ loader'а нет — ноль совпадений `_mm256`, `_mm512`, `__AVX2__
   объекты занимают около гигабайта, и повторные сборки в разные каталоги это место съедают быстро.
 - **32-битный loader.** Адресное пространство процесса игры ограничено 4 ГиБ, поэтому 31,9 ГиБ ОЗУ стенда к нему
   отношения не имеют; arena клонов и `FlatGrid` упираются именно в этот потолок.
-- **Один вызов `cl` на 36 файлов.** Ошибка в одном файле топит всю сборку, а переиспользовать объекты между
+- **Один вызов `cl` на 35 файлов.** Ошибка в одном файле топит всю сборку, а переиспользовать объекты между
   вариантами (release и debug) нельзя: `loader/build.bat:7` меняет только флаги отладки.
 
 ## 10. Что читать дальше
