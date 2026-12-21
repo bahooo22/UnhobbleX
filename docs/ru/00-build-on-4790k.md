@@ -214,15 +214,22 @@ AVX2, FMA и F16C, а AVX-512 отсутствует, поэтому выклю�
 
 ```bat
 playground\independent\build.bat
-cmake -S playground\independent -B playground\build\independent-ninja -G Ninja -DCMAKE_BUILD_TYPE=Release -DUUX_NATIVE=ON
+cmake -S playground\independent -B playground\build\independent-ninja -G Ninja -DCMAKE_BUILD_TYPE=Release -DUX_NATIVE=ON
 cmake --build playground\build\independent-ninja --parallel 4
 ```
 
 Дефолт остаётся выключенным намеренно: пресет меняет набор инструкций в бинарнике, а значит и его переносимость
 между машинами. Замер «до и после» для этого пресета — часть пункта D3 и отложен до замера производительности.
 
-Отдельно проверено чтением: 32-битный loader к этим флагам отношения не имеет — он собирается `cl` из
-`loader/build.bat:13` без `/arch`, то есть базовым набором для x86, и AVX-инструкций не получает.
+Отдельно проверено чтением исходников и байтами собранного файла: 32-битный loader к этим флагам отношения не имеет —
+он собирается `cl` из `loader/build.bat:13` без `/arch`, то есть базовым набором для x86. Расширенный уровень там
+один: `floor_fast` (`loader/par_273.c:98-104`) берёт `_mm_round_sd` из `<smmintrin.h>` (`loader/par_273.c:14`), а
+наличие SSE4.1 проверяется во время выполнения по CPUID — `__cpuid(r, 1)` и бит 19 ECX (`loader/par_273.c:504`);
+при выключенном хуке, при отсутствии расширения и на NaN уход на оригинальный x87-floor
+(`loader/par_273.c:101`). В собранном `loader/PhysXLoader.dll` найдены четыре вхождения `roundsd` (66 0F 3A 0B) и
+шесть `cvtsd2ss` (F2 0F 2D), то есть SSE4.1-интринсики компилируются и без `/arch:AVX`. AVX-интринсиков в исходниках
+loader'а нет — ноль совпадений `_mm256`, `_mm512`, `__AVX2__`, `__AVX512__`; из заголовков только `<xmmintrin.h>`
+в девяти файлах и `<emmintrin.h>` в `loader/par_273_coll.c:31`. Сырой замер — `G:/tmp/physx/sse41_scan.txt`.
 
 ## 8. Что на стенде не запускалось и почему
 

@@ -1036,7 +1036,7 @@ flowchart TD
 | `projectShortcutTest` | `playground/standalone/glass_test.inl:76` | биндинги панели читаются из своего окна |
 | `graphics-test` программа | `playground/standalone/playground.cpp:1842` | `glGetError` после каждого шага, хеш до и после рендера, BMP-снимки, ортовиды, fallback сфер, FPS-графика, меню, фуллскрин, оверлей |
 
-Четыре ctest-цели (`playground/independent/CMakeLists.txt:41`) закрывают то, что не требует окна: `independent_fluid`
+Четыре ctest-цели (`playground/independent/CMakeLists.txt:61-65`) закрывают то, что не требует окна: `independent_fluid`
 побитовое равенство при потоках 1, 2, 4, 12 (`playground/independent/fluid_test.cpp:36`), потолок импульса на тело,
 двусторонняя струя; `independent_world` — авторские позы props и наличие полов; `standalone_phys` — математика
 `PhVec3` и `PhMat34`; `standalone_cloth` — семь механических свойств ткани и стоимость наблюдения за тремя
@@ -1087,12 +1087,14 @@ flowchart LR
 
 - `INTERPROCEDURAL_OPTIMIZATION ON` для целей, статический CRT MSVC (`/MT`), то есть exe самодостателен.
 - Jolt подключается через `FetchContent` с pin `0373ec0dd762e4bc2f6acdb08371ee84fa23c6db` и `SOURCE_SUBDIR Build`
-  (`playground/independent/CMakeLists.txt:20`) — сети нет, конфигурация падает.
-- Флаги AVX, AVX2, F16C, FMADD выключены принудительно (`playground/independent/CMakeLists.txt:16`).
-- `/Wall /WX` в этом файле нет: строгость приходит из fetched-цели Jolt, и именно из-за неё сборка на стенде упала.
+  (`playground/independent/CMakeLists.txt:32-36`) — сети нет, конфигурация падает.
+- Флаги AVX, AVX2, F16C, FMADD выключены в ветке по умолчанию (`playground/independent/CMakeLists.txt:27-30`);
+  с 2026-12-21 они включаются опцией `-DUX_NATIVE=ON` (`:20-25`).
+- `/Wall /WX` в этом файле не задан: строгость приходит из fetched-цели Jolt, и именно из-за неё сборка на стенде
+  упала; снята она опцией `ENABLE_ALL_WARNINGS OFF` (`playground/independent/CMakeLists.txt:18`).
 - Исполняемые файлы складываются в `../build`, оттуда же их ищет панель (`tools/UnhobbleX/MiniGame.cs:115`).
 - После сборки копируются два ассета: `assets/3d/rabbit.ply` и `assets/3d/watergun_rig.uxw`
-  (`playground/independent/CMakeLists.txt:36`).
+  (`playground/independent/CMakeLists.txt:55`).
 
 Панель передаёт игре жёстко заданную строку аргументов: `--particles 12000 --threads N --steps 240 --warmup 120
 --scene legacy --render flex --lighting studio --shooter --ammo balls` (`tools/UnhobbleX/MiniGame.cs:25`), а счётчик
@@ -1148,8 +1150,8 @@ flowchart LR
 | № | Находка | Якорь | Серьёзность |
 | --- | --- | --- | --- |
 | W10-01 | Восемь независимых дефолтов потоков в игре: `Settings.threads = 8`, `limit` из `dwNumberOfProcessors`, `min(limit, 16 == n ? 12 : 8)` и отдельный счётчик панели | `playground/standalone/playground.cpp:1775` | высокая: на 4 ядрах 8 потоков даёт перенаселение при узком месте в памяти |
-| W10-02 | Флаги SIMD выключены в проекте, а не в коде решателя, поэтому «переносимость» оплачивается каждый прогон | `playground/independent/CMakeLists.txt:16` | высокая: прямая точка D3 |
-| W10-03 | Строгость `/Wall /WX` приходит из fetched-цели Jolt: собственный код проекта собран без неё, и падение B3 — дефект переносимости чужой цели | `playground/independent/CMakeLists.txt:20` | высокая: точка D6 |
+| W10-02 | Флаги SIMD выключены в проекте, а не в коде решателя, поэтому «переносимость» оплачивается каждый прогон; выключение теперь живёт в ветке по умолчанию, а включение — в опции проекта | `playground/independent/CMakeLists.txt:27-30` | высокая: прямая точка D3 |
+| W10-03 | Строгость `/Wall /WX` приходит из fetched-цели Jolt: собственный код проекта собран без неё, и падение B3 — дефект переносимости чужой цели; снята опцией проекта | `playground/independent/CMakeLists.txt:18` | высокая: точка D6 |
 | W10-04 | Плоскость мира — бокс 4000×1×4000 со смещением; луч «в пол» конечен, а `y < -` глубокого пола ловится отдельным полом из ассета | `playground/standalone/phys_jolt.cpp:189` | средняя: сравнение с PhysX по «проваливанию» требует знать об этом |
 | W10-05 | `mInertiaMultiplier = 6.f` для тонких форм подстраивает зрелищность осколков, а не физику | `playground/standalone/phys_jolt.cpp:218` | средняя: при сверке поведения стекла с реальным PhysX даёт расхождение |
 | W10-06 | Порог сна ткани и порог спокойствия воды заданы в «шагах», а не в секундах, поэтому при адаптивной частоте шага реальное время засыпания меняется | `playground/standalone/phys_jolt.cpp:144` | средняя: влияет на воспроизводимость между 30, 60 и 120 Гц |
@@ -1177,14 +1179,15 @@ flowchart LR
    4-ядерном 8-поточном стенде игра стартует с восемью нитями, а `Settings.threads = 8` плюс отдельный счётчик
    панели (`tools/UnhobbleX/MiniGame.cs:83`) дают ещё два независимых значения. Правка обязана затронуть все три,
    иначе «поддержка ПК» будет видна в панели, но не в замерах мини-игры.
-2. **D3 — AVX2/FMA на Haswell.** Точка правки — `playground/independent/CMakeLists.txt:16` (четыре принудительных
-   `OFF`); измеритель готов: `IndependentFluidBench <threads> <particles>...` печатает среднее, 95-й процент, худший
+2. **D3 — AVX2/FMA на Haswell.** Точка правки — `playground/independent/CMakeLists.txt:27-30` (четыре `OFF` в ветке
+   по умолчанию), и она уже закрыта опцией `UX_NATIVE` (`:20-25`, коммит `341939d`): пресет не меняет дефолты
+   апстрима; измеритель готов: `IndependentFluidBench <threads> <particles>...` печатает среднее, 95-й процент, худший
    шаг, долю бюджета 60 Гц, конечность, хеш состояния и разбивку по пяти стадиям
    (`playground/independent/fluid_bench.cpp:20`). Это значит, что пресет `-DUX_NATIVE=ON` проверяется одной командой
    и сравнивается по хешу, а не «на глаз».
 3. **D6 — сборка на MSVC 14.51.** Причина падения B3 находится в fetched-цели, а не в коде проекта (W10-03), поэтому
    правка должна быть точечной: снять `/WX` для Jolt или подавить C4865, оставив строгость для собственных файлов.
-   Проверка «после» — `ctest` из четырёх целей (`playground/independent/CMakeLists.txt:41`) плюс `--self-test`.
+   Проверка «после» — `ctest` из четырёх целей (`playground/independent/CMakeLists.txt:62-65`) плюс `--self-test`.
 4. **D4 — оверлей на гибридной выдаче.** В мини-игре путь деградации проверяем без инъекции: `overlay_ui.c` линкует
    настоящий портативный оверлей (`playground/standalone/overlay_ui.h:5`), а `--graphics-test` сверяет
    `glGetError` и снимки кадров, то есть на стенде с Intel-versus-NVIDIA можно отличить «нет DXGI» от «нет GL».
