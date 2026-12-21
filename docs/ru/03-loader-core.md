@@ -63,9 +63,9 @@ classDiagram
         +unsigned k
     }
     class Clone {
-        +unsigned char obj_48
-        +unsigned char cell_16
-        +unsigned char node_MAX_SHAPES_16
+        +unsigned char obj[0x48]
+        +unsigned char cell[16]
+        +unsigned char node[MAX_SHAPES][16]
     }
     class Job {
         +void self
@@ -104,20 +104,20 @@ classDiagram
         +unsigned model
         +unsigned fp
         +unsigned fin
-        +unsigned re_12
+        +unsigned re[12]
     }
     class QCS {
-        +ulonglong hit
-        +ulonglong miss
-        +QCS next
-        +unsigned buf
+        +unsigned long long hit
+        +unsigned long long miss
+        +QCS* next
+        +unsigned* buf
         +QCMemo memo
     }
     class QueryMap {
         +int variant
         +unsigned query_rva
         +unsigned ret_rva
-        +unsigned char sig_14
+        +unsigned char sig[14]
         +unsigned resize_rva
     }
     class LargeShapePlan {
@@ -195,7 +195,7 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    A["пар_install core dir / par.c:1035"] --> B["n из physx_par.txt или PXPAR / стр. 1040"]
+    A["par_install core dir / par.c:1035"] --> B["n из physx_par.txt или PXPAR / стр. 1040"]
     B --> C{"PXPAR_NOHOOK равен 1"}
     C -->|да| D["выйти: ядро работает как есть / стр. 1045"]
     C -->|нет| E{"включено ли / enabled"}
@@ -203,7 +203,7 @@ flowchart TD
     E -->|да| G["n из файла или переменной"]
     F --> H["par_ctl_init enabled n stats dir / par_ctl.c:58"]
     G --> H
-    H --> I["посеять пороги из PXPAR_MINUS, TARGET, SPLIT, MAXK / стр. 1056"]
+    H --> I["посеять пороги из PXPAR_MINUS, PXPAR_TARGET, PXPAR_SPLIT, PXPAR_MAXK / стр. 1056"]
     I --> J{"ветка ядра"}
     J -->|Borderlands 2| K["par_bl2_try_install"]
     J -->|2.7.3 Cryostasis| L["слоты сдвинуты на 18 и 4, PC_GAME_CRYO / par.c:1074"]

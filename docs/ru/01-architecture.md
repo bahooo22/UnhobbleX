@@ -33,7 +33,7 @@ graph TB
     USER["Игрок или разработчик"]
     subgraph PANELPROC["Процесс UnhobbleX.exe, 64-бит, WinForms .NET Framework 4.x"]
         UI["Вкладки: Games, Modes, Scenes, Benchmarks, Overlay"]
-        BLK["Класс Block - отображение блока PhysXParCtl_pid"]
+        BLK["Класс Block - отображение блока PhysXParCtl"]
         SCR["Запуск PowerShell-сцен и мини-игры"]
     end
     subgraph GAMEPROC["Процесс игры, 32-бит, например Borderlands2.exe"]
@@ -51,7 +51,7 @@ graph TB
 
     USER --> UI
     UI --> BLK
-    BLK -->|"общая память, имя PhysXParCtl_pid"| LD
+    BLK -->|"общая память, имя PhysXParCtl"| LD
     UI --> SCR
     SCR -->|"старт процесса"| GAMEPROC
     UI -->|"установка и удаление файлов"| DISK
@@ -125,7 +125,7 @@ sequenceDiagram
     L->>L: par_install: хуки по RVA, чтение physx_par.txt и PXPAR
     L->>C: NpCreatePhysicsSDK
     L->>L: publish_processor: что выбрало ядро, CPU или GPU
-    L->>P: блок PhysXParCtl_pid: magic, game, hook_ok, threads, min_us
+    L->>P: блок PhysXParCtl: magic, game, hook_ok, threads, min_us
     U->>P: выбор режима UnhobbleX+
     P->>L: writes по смещениям 0x18 0xCC 0x134
     C->>L: вызов хука стадии, например hook_ce60
@@ -159,7 +159,7 @@ graph TD
         E4["par_sound.c - звуковые подсказки режимов"]
     end
     subgraph COREH["Ядро многопоточности"]
-        H1["par.c - FluidState, пакеты, пул, хуки hook_ce60, hook_q, hook_qc"]
+        H1["par.c - Task, Clone, Job, Worker, пакеты, пул, хуки hook_ce60, hook_q, hook_qc"]
         H2["par_273.c и par_273_nbr.c, par_273_dyn.c, par_273_coll.c - PhysX 2.7.3"]
         H3["par_280.c, par_283_tri.c - 2.8.0 и 2.8.3, треугольные коллизии"]
     end

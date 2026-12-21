@@ -293,7 +293,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   A[Сценарий сцены] --> B{Резерв куда}
-  B -->|папка прогона| C[метро, мафия, мир, аркхем siti]
+  B -->|папка прогона| C[метро, мафия, мир, аркхем сити]
   B -->|боковые файлы| D[аркхем готи]
   B -->|LocalAppData| E[крио]
   B -->|json рядом| F[бордерлендс]
@@ -406,7 +406,7 @@ sequenceDiagram
   M->>M: резерв игры, cfg и сейвов
   M->>W: подготовка окна и настроек
   W->>G: BM_CLICK и выбор списка
-  W->>G: AccState для owner-drawn
+  W->>G: get_accState для owner-drawn
   G-->>M: окно появляется
   M->>M: Test-StartupHandoff при смене pid
   M->>G: прогон и чтение лога

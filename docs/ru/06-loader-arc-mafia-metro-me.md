@@ -446,7 +446,7 @@ sequenceDiagram
     end
     I->>S: run_cloth_sim - пять фаз
     Note over I: finally возвращает все авторские значения
-    I->>P: observe_target frame_ms
+    I->>P: mafia_policy_observe_target frame_ms
 ```
 
 Возврат авторских значений сделан в `__finally` (`loader/par_cloth.c:1648-1650`), поэтому даже исключение в
@@ -781,8 +781,8 @@ extern "C" void par_me_install(void) {
 classDiagram
     class Мост {
         +Obj image
-        +Array objects() : image + 1C4A344
-        +Array names() : image + 1C4E7D8
+        +Array objects() : image + 0x1C4A344
+        +Array names() : image + 0x1C4E7D8
         +int propOffset
         +bool bootstrap()
         +void hook() : ProcessEvent

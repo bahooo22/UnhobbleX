@@ -160,7 +160,7 @@ sequenceDiagram
         HS->>HS: run_tasks на себе, затем WaitForMultipleObjects
         W->>W: apply_fpu, затем своя часть задач
         HS->>HS: выучить фактическую стоимость, обновить PredEnt
-        HS->>HS: push PAR и last_parallel
+        HS->>HS: par_ctl_push PAR и par_ctl_last_parallel
     end
 ```
 

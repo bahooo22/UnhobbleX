@@ -300,7 +300,7 @@ classDiagram
   }
   class ModeView {
     bool Usable
-    bool OnCpu
+    bool Warn
     bool OnGpu
     PhysMode Selected
     bool Offers(mode)
@@ -321,7 +321,7 @@ classDiagram
   }
   class Processor {
     OnGpu(value)
-    OnCpu(value)
+    Request(value)
     IsKnown(value)
   }
   class GpuPhysXSupport {
@@ -724,7 +724,7 @@ classDiagram
     TestScene[] Catalog()
     SceneTake[] Takes()
     string[] SceneFiles
-    Process Start(scene,game,seconds,onOutput,hook,previousPid,previousReceipt,nextReceipt,displayMode,background,takeResource,metroSsaa)
+    Process Start(scene,game,seconds,output,hookMode,previousLauncherPid,previousCleanupReceipt,cleanupReceipt,displayMode,backgroundLaunch,take,segmentStopFile,metroSsaa)
     string LauncherScript()
     bool IsElevated()
     void RemoveAdminCopy()

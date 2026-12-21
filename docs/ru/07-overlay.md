@@ -731,7 +731,7 @@ sequenceDiagram
   participant SB as state block
   participant DV as устройство игры
   HK->>D9: device игры, кадр главного окна
-  D9->>D9: par_overlay_showing и busy_enter
+  D9->>D9: par_overlay_showing и par_overlay_busy_enter
   D9->>DV: TestCooperativeLevel
   DV-->>D9: OK или потерян: выход без рисования
   D9->>DV: GetBackBuffer и GetDesc
@@ -795,7 +795,7 @@ sRGB, и текстура карточки.
 
 ```mermaid
 flowchart TD
-  PR["Present через DXGI, не TEST"] --> SB["busy_enter: один рисунок за раз на любой API"]
+  PR["Present через DXGI, не TEST"] --> SB["par_overlay_busy_enter: один рисунок за раз на любой API"]
   SB --> AC["dx_acquire: GetDevice сначала как D3D10, потом как D3D11"]
   AC --> GB["GetBuffer ноль как текстуре"]
   GB --> DS["GetDesc: ширина, высота, формат, число сэмплов"]
@@ -881,7 +881,7 @@ DXGI-адаптер». Проверено иначе: **выбора адапт�
 
 ```mermaid
 flowchart TD
-  IN["Present игры"] --> BUSY["busy_enter через InterlockedExchange по g_busy"]
+  IN["Present игры"] --> BUSY["par_overlay_busy_enter через InterlockedExchange по g_busy"]
   BUSY -- уже рисуем --> LEAVE["выход, этот кадр пропускается"]
   BUSY -- взяли --> DRAW["рисование"]
   DRAW --> R{"результат"}

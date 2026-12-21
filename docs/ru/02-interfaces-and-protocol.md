@@ -34,12 +34,14 @@
 коробки**: внешние поля в заголовке (`magic`, `count`) рассчитаны на внешний сборщик. Это явно сказано в логе:
 `uninstrumented internal API calls are not recorded; external collector required` (`loader/par_calls.c:36`).
 
-Заголовок `ParCtl` пишется в особом порядке, и это единственная защита от гонки при старте:
+Блок общего памяти называется по шаблону `"PhysXParCtl_%lu"`, где `%lu` — идентификатор процесса игры,
+в котором работает loader (`loader/par_ctl.c:50`). Заголовок `ParCtl` пишется в особом порядке, и это
+единственная защита от гонки при старте:
 
 ```mermaid
 sequenceDiagram
     participant L as loader, par_ctl_init
-    participant M as mapping PhysXParCtl_pid
+    participant M as mapping блока PhysXParCtl
     participant P as панель, опрос каждые 1 с
 
     L->>M: CreateFileMappingA на 32768 Б

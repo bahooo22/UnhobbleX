@@ -262,7 +262,7 @@ classDiagram
 ```mermaid
 classDiagram
   class PhSceneImpl {
-    +Physics physics
+    +PhysicsSystem physics
     +TempAllocatorImpl temp 64MiB
     +JobSystemThreadPool jobs
     +deque~PhMaterial~ materials
@@ -279,7 +279,7 @@ classDiagram
   }
   class PhFluidImpl {
     +ip::Fluid solver
-    +vector~ParticleView~ view
+    +WaterFilter filter
     +compact()
     +publish()
   }
@@ -308,6 +308,11 @@ classDiagram
   PhSceneImpl --> Layers
   PhSceneImpl --> Filters
 ```
+
+На схеме `PhSceneImpl`, `PhFluidImpl` и `PhClothImpl` написаны слитно: имя класса в mermaid не может
+содержать `::`, а в коде это pimpl-структуры `PhScene::Impl` (`playground/standalone/phys_jolt.cpp:103`),
+`PhFluid::Impl` (`playground/standalone/phys_jolt.cpp:79`) и `PhCloth::Impl`
+(`playground/standalone/phys_jolt.cpp:89`).
 
 Три находки по коду обёртки, важные и для понимания точности, и для правок:
 
@@ -481,15 +486,15 @@ sequenceDiagram
 ```mermaid
 classDiagram
   class World {
-    +Physics physics
+    +PhysicsSystem physics
     +TempAllocatorImpl temp 32MiB
     +JobSystemThreadPool jobs
-    +vector~Rigid~ rigids
+    +vector~Rigid~ bodies
     +double lastMS
     +unsigned steps
-    +add(shape,id)
-    +box(pos,half,staticBody)
-    +ball(pos,radius)
+    +add(shape,position,dynamic,rotation)
+    +box(p,half,dynamic,rotation,render)
+    +ball(p,velocity)
     +remove(id)
     +loadArena(arena)
     +ray(origin,dir,len)
@@ -814,8 +819,8 @@ flowchart TD
 ```mermaid
 classDiagram
   class API {
-    +прокладки glGenFramebuffer
-    +прокладки glGenTextures
+    +прокладка GenFramebuffers
+    +прямые вызовы glGenTextures
     +загрузка расширений
   }
   class Quality {
