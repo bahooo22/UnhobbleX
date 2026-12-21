@@ -1,10 +1,10 @@
 # Замеры стенда i7-4790K: журналы «до и после»
 
 Документ-журнал этапа D. В него попадают только фактически снятые числа: команда целиком, код возврата, путь
-журнала и размер выхода. Две компиляции мини-игры сделаны 2026-12-21 по разрешению хозяина при свободной выдаче;
-синтетика апстрима отложена; базис потоков мини-игры снят 2026-12-21 по восьми точкам. Поэтому
-документ содержит каркас, правила и раздел с тем, что уже снято сборками и замером кодировок. Каждая строка
-таблицы «до и после» либо ведёт на журнал в `G:/tmp/physx/`, либо явно помечена «не замерено».
+журнала и размер выхода. Две компиляции мини-игры и вся синтетика апстрима сделаны 2026-12-21 по разрешению
+хозяина при свободной выдаче; базис потоков мини-игры снят по восьми точкам; базис сцены снят по тем же восьми
+точкам. Поэтому документ содержит каркас, правила, журнал «до» и два блока замеров. Каждая строка таблицы
+«до и после» либо ведёт на журнал в `G:/tmp/physx/`, либо явно помечена «не замерено».
 
 ## Содержание
 
@@ -36,8 +36,9 @@ flowchart LR
 
 Гейт простоя. Тяжёлые прогоны и компиляции запускаются только при простое машины десять и более минут либо когда
 сеанс `9be370e5-ba09-4d12-b075-db42b01b6990` свободен и ничего не делает. Проверки 2026-12-21 07:28 и 07:36 дали
-`runtimeState = running` у этого сеанса, поэтому прогоны этого хода не запускались и таблица разделов 3 и 5
-остаётся пустой по своей причине, а не по забыю. Загрузка процессора при этом измерена: в 07:39 машина была
+`runtimeState = running` у этого сеанса, поэтому прогоны этого хода не запускались и таблицы разделов 3 и 5
+оставались пустыми по своей причине, а не по забыю: позже в тот же день гейт снят разрешением хозяина, и обе
+таблицы заполнены (разделы 3 и 4). Загрузка процессора при этом измерена: в 07:39 машина была
 практически свободна — 3,9 % при восьми логических процессорах, прирост процессорного времени 1,55 с за пять секунд,
 свободная ОЗУ 24,3 ГиБ (`G:/tmp/physx/idle_probe.txt`). Простой по ЦП сам по себе гейт не снимает: правило требует
 либо десяти минут непрерывного простоя, либо свободного сеанса-компаньона, а сеанс был занят.
@@ -56,6 +57,16 @@ flowchart LR
 дала 37 % загрузки и 5072 МиБ из 8192 при свободной ОЗУ 4,3 ГиБ — по этому условию тяжёлый прогон ждать, поэтому
 замер дисассемблирования двух exe прерван по таймауту и не повторялся: доказательство про пресет снято по строке
 компиляции в `build.ninja`, а не по прогону (находка W10-22).
+
+Прогоны 2026-12-21 разделяются по каталогу запуска, и это часть метода. Синтетика апстрима — два unittest-набора
+и `release/run_checks.ps1` — шла из рабочего дерева, поэтому первый прогон создал в нём каталог
+`scripts/results/`, который игнорируется `.gitignore:28`; каталог оказался пуст и удалён, `git status` чист.
+Прогоны мини-игры — self-test, graphics-test, ctest и восемь прогонов сцены — шли из копии дерева
+`G:/tmp/physx/rc_copy` с каталогом сборки `G:/tmp/physx/rc-build`: `playground/independent/CMakeLists.txt:52`
+принудительно пишет исполняемый файл в дерево репозитория (`RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/../build"`),
+а решение хозяина держит сборки и журналы в `G:\tmp\physx`. Перед базисом сцены и после него проверка выдачи дала
+0 % загрузки и 0 МиБ занятой памяти (`G:/tmp/physx/scene_base_threads.txt`, первая и последняя строки сводки), то
+есть восемь прогонов сняты на тихой машине.
 
 Место журналов. По решению хозяина 2026-12-21 сборки, журналы и черновые файлы ведутся только в `G:/tmp/physx/`
 (HDD, свободно 97 ГиБ). SSD-диски C: и D: для вывода проекта не используются, рабочее дерево держится чистым:
@@ -80,18 +91,18 @@ flowchart LR
 
 | Что меряем | Команда | Цель или файл | Статус |
 | --- | --- | --- | --- |
-| Синтетика релиза | `python -B -m unittest discover -s scripts -p test_release.py` | `scripts/test_release.py` | не запущено |
-| Приватность экспорта | `python -B -m unittest discover -s scripts -p test_release_privacy.py` | `scripts/test_release_privacy.py` | не запущено |
-| Проверки релиза | `pwsh -NoProfile -ExecutionPolicy Bypass -File release/run_checks.ps1` | `release/run_checks.ps1` | не запущено |
-| Проверка ресурсов | `pwsh -NoProfile -ExecutionPolicy Bypass -File release/verify_resources.ps1` | `release/verify_resources.ps1` | не запущено |
-| Горячие клавиши | `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test_shortcuts.ps1` и `scripts/build_shortcuts_test.bat` | `scripts/shortcuts_test.c`, `scripts/mode_switch_test.cs` | не запущено |
-| Пути игр | `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test_game_paths.ps1` | `tools/GamePaths.ps1` | не запущено |
-| Self-test мини-игры | `StandalonePlayground --self-test` | `playground/standalone/playground.cpp:1783` | не запущено |
-| Графический self-test | `StandalonePlayground --graphics-test` | `playground/standalone/playground.cpp:1784` | не запущено |
-| Тесты решателей | `IndependentFluidTest`, `IndependentWorldTest`, `StandalonePhysTest`, `StandaloneClothTest` | `playground/independent/CMakeLists.txt:38`, `playground/independent/CMakeLists.txt:41`, `playground/independent/CMakeLists.txt:56`, `playground/independent/CMakeLists.txt:58` | не запущено |
-| Прогон ctest | `ctest` в каталоге сборки | цели из `playground/independent/CMakeLists.txt` | не запущено |
+| Синтетика релиза | `python -B -m unittest discover -s scripts -p test_release.py` | `scripts/test_release.py` | сделано 2026-12-21: 31 тест, 1,322 с, код 0, «OK»; журнал `G:/tmp/physx/unit_release.txt` 315 Б |
+| Приватность экспорта | `python -B -m unittest discover -s scripts -p test_release_privacy.py` | `scripts/test_release_privacy.py` | сделано 2026-12-21: 10 тестов, 0,519 с, код 0, «OK»; журнал `G:/tmp/physx/unit_privacy.txt` 114 Б |
+| Проверки релиза | `pwsh -NoProfile -ExecutionPolicy Bypass -File release/run_checks.ps1` | `release/run_checks.ps1` | сделано 2026-12-21: «Passed 8 game discovery contracts; no games launched», «mode_switch_test: 58954 checks passed», код 0; журнал `G:/tmp/physx/run_checks.txt` 154 Б |
+| Проверка ресурсов | `pwsh -NoProfile -ExecutionPolicy Bypass -File release/verify_resources.ps1` | `release/verify_resources.ps1` | не запущено: прогон не снят ни в этом, ни в прежнем ходе, числа не подставляются |
+| Горячие клавиши | `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test_shortcuts.ps1` и `scripts/build_shortcuts_test.bat` | `scripts/shortcuts_test.c`, `scripts/mode_switch_test.cs` | сделано 2026-12-21: «PASS: 245 shortcut settings/UI checks» и «PASS: 21 native shortcut checks», оба кода 0; журналы `G:/tmp/physx/test_shortcuts.txt` 152 Б и `build_shortcuts.txt` 51 Б |
+| Пути игр | `pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/test_game_paths.ps1` | `tools/GamePaths.ps1` | не запущено: Steam не установлен и каталогов `steamapps` нет, прогон снял бы только ветку «игр не найдено» |
+| Self-test мини-игры | `StandalonePlayground --self-test` | `playground/standalone/playground.cpp:1783` | сделано 2026-12-21: код 0, «Self-test passed for 2 scene(s)»; stdout пуст, потому что WIN32-приложение пишет в `results/diagnostic-*.log`; первый прогон дал код 1 из-за зашитого пути к ассету арены (риск раздела 6) |
+| Графический self-test | `StandalonePlayground --graphics-test` | `playground/standalone/playground.cpp:1784` | не пройдено на стенде: код 1, «Driver lacks the OpenGL shader/framebuffer functions»; контекст создаётся без запроса версии GL и без `wglChoosePixelFormat` (`playground/standalone/playground.cpp:1529-1532`), выдачу держат Intel HD 4600 и RDP-адаптер |
+| Тесты решателей | `IndependentFluidTest`, `IndependentWorldTest`, `StandalonePhysTest`, `StandaloneClothTest` | `playground/independent/CMakeLists.txt:38`, `playground/independent/CMakeLists.txt:41`, `playground/independent/CMakeLists.txt:56`, `playground/independent/CMakeLists.txt:58` | сделано 2026-12-21: четыре цели собраны из копии дерева и прошли через `ctest` (следующая строка), поотдельно не запускались |
+| Прогон ctest | `ctest` в каталоге сборки | цели из `playground/independent/CMakeLists.txt` | сделано 2026-12-21: `ctest -C Release` в `G:/tmp/physx/rc-build` — 4 из 4 за 0,68 с, код 0; журнал `G:/tmp/physx/ctest.txt` 497 Б |
 | Базис потоков, жидкость | `IndependentFluidBench`: первый аргумент — потоки, второй и каждый следующий — цель частиц, минимум два аргумента (`playground/independent/fluid_bench.cpp:13-14`); значения потоков 1…8 | цель `playground/independent/CMakeLists.txt:44`; пул мира в бенче зашит на 12 (W10-21), поэтому аргумент потоков масштабирует только решатель жидкости | сделано 2026-12-21: восемь точек 1…8, две сборки, по пять прогонов на ячейку; числа — раздел 5 |
-| Базис потоков, сцена | `StandalonePlayground --particles 12000 --threads N` и остальные флаги панели | `playground/standalone/playground.cpp:1803` — `--particles`, диапазон 1000–30000; `playground/standalone/playground.cpp:1807` — `--threads`, значение 0–32 и не выше лимита процессора (`playground/standalone/playground.cpp:1772`); каноническая строка аргументов панели `tools/UnhobbleX/MiniGame.cs:25` | не запущено |
+| Базис потоков, сцена | `StandalonePlayground --particles 12000 --threads N` и остальные флаги панели | `playground/standalone/playground.cpp:1803` — `--particles`, диапазон 1000–30000; `playground/standalone/playground.cpp:1807` — `--threads`, значение 0–32 и не выше лимита процессора (`playground/standalone/playground.cpp:1772`); каноническая строка аргументов панели `tools/UnhobbleX/MiniGame.cs:25` | сделано 2026-12-21: восемь прогонов `--headless --particles 12000 --threads 1…8`, все с кодом 0; числа и кривая ускорения сцены — раздел 5, сырьё `G:/tmp/physx/scene_base_threads.txt` и восемь `scene_T*.json` |
 | Пресет AVX2 | тот же бенч после сборки с `-DUX_NATIVE=ON` | `playground/independent/CMakeLists.txt:20-25` | собрана, но сравнение бессмысленно до W10-22: при генераторе Ninja пресет до компилятора не доходит |
 | Сборка после починки Jolt | `G:/tmp/physx/build_pg.bat` — cmake с `-G Ninja`, пять целей без `StandalonePlayground` | каталоги `pg-build-default` и `pg-build-avx2`, журналы `build_default.log` и `build_avx.log` в `G:/tmp/physx/` | сделано 2026-12-21: две сборки по 138 из 138 шагов, ноль предупреждений, ноль ошибок, ноль C4865 |
 
@@ -108,6 +119,15 @@ flowchart LR
 | Контрольная сборка того же генератора, пресет OFF | зелёная: сборка с кодом 0 за 28 с, исполняемый файл 1 269 248 Б; `EnableEnhancedInstructionSet` — ноль совпадений, в кэше `UX_NATIVE:BOOL=OFF` и `USE_AVX2:BOOL=OFF`; Jolt скачан заново на тот же pinned-коммит `0373ec0dd762e4bc2f6acdb08371ee84fa23c6db`, он записан в `GIT_TAG` у FetchContent | `G:/tmp/physx/cfg_vs_off.log`, `build_vs_off.log`, каталог `G:/tmp/physx/pg-build-vs-off` |
 | Прогон `IndependentFluidBench`, матрица потоков | 24 прогона при 12000 частиц — потоки 1, 2, 4 и 8 по две сборки и три прогона — заняли 58 с, все с кодом 0, загрузка ЦП 1 % до и после матрицы; числа в таблице раздела 5 | `G:/tmp/physx/bench_matrix.txt`, одиночные журналы `bench_vs_8_12000.txt` и `bench_vs_off_8_12000.txt` |
 | Прогон `IndependentFluidBench`, базис потоков 1…8 | 56 прогонов при 12000 частиц — восемь точек потоков 1…8 по две сборки, все с кодом 0; по два прогона на ячейку для точек 1, 2, 4 и 8 и по пять для точек 3, 5, 6 и 7, вместе с матрицей даёт 80 прогонов и по пять прогонов на каждую из шестнадцати ячеек; качество от числа потоков не зависит: внутри каждой сборки одно значение на все восемь точек | `G:/tmp/physx/bench_base_threads.txt` 17 690 Б; перед первым заходом проверка выдачи дала 0 % загрузки GPU и 0 МиБ из 8192, загрузка ЦП фиксировалась вокруг двух заходов из трёх — 1 % и 0 % до, 0 % и 1 % после |
+| Прогон unittest релиза | 31 тест за 1,322 с, код 0, «OK»; запуск из рабочего дерева, каталог `scripts/results/` создан тестом и удалён как пустой | `G:/tmp/physx/unit_release.txt` 315 Б |
+| Прогон unittest приватности экспорта | 10 тестов за 0,519 с, код 0, «OK» | `G:/tmp/physx/unit_privacy.txt` 114 Б |
+| Прогон `release/run_checks.ps1` | «Passed 8 game discovery contracts; no games launched», «mode_switch_test: 58954 checks passed», «Public Windows checks passed; no game files were modified», код 0 | `G:/tmp/physx/run_checks.txt` 154 Б |
+| Прогон горячих клавиш, два уровня | «PASS: 245 shortcut settings/UI checks» под pwsh 7 из копии `rc_copy` и «PASS: 21 native shortcut checks» по собранной `shortcuts_test.c`, оба кода 0 | `G:/tmp/physx/test_shortcuts.txt` 152 Б, `build_shortcuts.txt` 51 Б |
+| Сборка мини-игры из копии генератором VS 18 2026 `-A x64` | configure с кодом 0 за 25,6 с, build с кодом 0, `StandalonePlayground.exe` 2 446 336 Б в `rc_copy/playground/build/Release/`, два предупреждения `C4005` на двойное определение `_CRT_SECURE_NO_WARNINGS` (`playground/independent/CMakeLists.txt:49` против `playground/standalone/playground.cpp:5` и `playground/standalone/overlay_ui.c:3`), ноль ошибок | `G:/tmp/physx/build_rc.log` 7 662 Б, каталоги `G:/tmp/physx/rc_copy` и `G:/tmp/physx/rc-build` |
+| Self-test мини-игры из копии | код 0, «Self-test passed for 2 scene(s)»; stdout пуст, потому что WIN32-приложение пишет в `results/diagnostic-*.log`. Первый прогон дал код 1 с пустым stdout: в diagnostic-логе — «Mini-game arena missing at assets/minigame/arena/arena.uxb», причина в зашитом пути (`playground/standalone/legacy_scene.h:12`) | stdout `G:/tmp/physx/selftest3.txt` 0 Б; логи в `rc_copy/playground/build/Release/results/`, включая провальный `diagnostic-962663921-85064.log` |
+| Graphics-test мини-игры из копии | код 1, «Driver lacks the OpenGL shader/framebuffer functions»; stdout пуст, сообщение найдено в diagnostic-логе прогона | `G:/tmp/physx/gfxtest.txt` 0 Б; лог `rc_copy/playground/build/Release/results/diagnostic-962975250-62344.log` |
+| Прогон ctest из копии | `ctest -C Release` в `G:/tmp/physx/rc-build` — 4 из 4 тестов за 0,68 с, код 0, «100% tests passed out of 4» | `G:/tmp/physx/ctest.txt` 497 Б |
+| Базис сцены, восемь точек | восемь прогонов `--headless --particles 12000 --threads 1…8`, все с кодом 0; выдача 0 % загрузки и 0 МиБ до и после; перед базисом был пробный прогон на четырёх потоках — его каталог лежит на диске и в таблицу не входит; внутри каждого прогона порядок A/B — `Off`, `Exact`, `Exact`, `Off`, warmup 120 шагов, measured 240, `fixed_dt` 0,016666668 | `G:/tmp/physx/scene_base_threads.txt` 2 384 Б, восемь `scene_T1.json`…`scene_T8.json`, девять каталогов бенчмарка в `rc_copy/playground/build/Release/results/` |
 | Кодировка `[Text.Encoding]::Default` | PowerShell 5.1.22621.6133 — windows-1251, pwsh 7.6.11 — utf-8; байты `CF-F0-20-41` дают коды 1055 и 1088 в первом случае и 65533, 65533 во втором, выход `EF-BF-BD-EF-BF-BD-20-41` | `G:/tmp/physx/enc_probe_out.txt`, сводка `glm/2026-12-21_session/enc_default_probe.txt` |
 | Поиск `ffmpeg` | файл есть в `C:\ffmpeg\bin`, сборка N-126242-geb0bfa852e, в PATH его нет; панель находит по запасному пути, сценарии — нет | находка W9-21 в `docs/ru/09-scripts-and-scenes.md` |
 | Перечисление DXGI-адаптеров | в `loader/` и `tools/` отсутствует: совпадения только во внешнем тестовом фреймворке Jolt | раздел 16 `docs/ru/07-overlay.md` |
@@ -122,7 +142,7 @@ flowchart LR
 | Замер | Сценарий | До | После | Разница | Журнал |
 | --- | --- | --- | --- | --- | --- |
 | Потоки 1…8, жидкость | `IndependentFluidBench` при 12000 частиц, сборка без пресета `pg-build-vs-off` | медианы 14,31 / 7,97 / 5,90 / 4,94 / 4,75 / 4,53 / 4,39 / 4,29 мс по восьми точкам | не замерено: правка D1 не сделана | — | `G:/tmp/physx/bench_base_threads.txt` и `bench_matrix.txt`, строки `build=pg-build-vs-off` |
-| Потоки 1…8, сцена | `StandalonePlayground` при 12000 частиц | не замерено | не замерено | — | бинарника нет: цель исключена из перечня целей скрипта сборки |
+| Потоки 1…8, сцена | `StandalonePlayground --headless --particles 12000 --threads N` из копии `rc_copy` | однопоточный контроль Off: 15,55 / 15,38 / 15,36 / 15,36 / 15,43 / 15,40 / 15,75 / 16,22 мс | параллельный Exact: 15,58 / 8,81 / 6,62 / 5,49 / 5,35 / 5,20 / 5,07 / 4,95 мс | выигрыш Exact против Off: 0,2 % хуже при одном потоке и 42,7 / 56,9 / 64,3 / 65,3 / 66,2 / 67,8 / 69,5 % при двух…восьми | `G:/tmp/physx/scene_base_threads.txt` и восемь `scene_T*.json`, блок сцены ниже |
 | Пресет AVX2 против дефолта | `IndependentFluidBench` при 12000 частиц, потоки 1…8 | медианы 14,31 / 7,97 / 5,90 / 4,94 / 4,75 / 4,53 / 4,39 / 4,29 мс | медианы 13,27 / 7,57 / 5,66 / 4,72 / 4,74 / 4,33 / 4,19 / 4,14 мс | −7,3 % / −5,0 % / −4,1 % / −4,5 % / −0,2 % / −4,4 % / −4,6 % / −3,5 % | `G:/tmp/physx/bench_base_threads.txt` и `bench_matrix.txt`, каталоги `pg-build-vs` и `pg-build-vs-off`, блоки ниже |
 | Правка D1 против пресета «stock» | мини-игра и синтетика | не замерено | не замерено | — | правка кода не сделана — ждёт явного слова хозяина |
 
@@ -190,6 +210,48 @@ flowchart LR
 `bench_vs_off_runs.txt`, `bench_vs_8_12000.txt`, `bench_vs_off_8_12000.txt`, журналы сборок `cfg_vs.log`,
 `build_vs.log`, `cfg_vs_off.log`, `build_vs_off.log`.
 
+Базис сцены 1…8 и кривая ускорения, 2026-12-21. Восемь прогонов `StandalonePlayground --headless --particles 12000
+--threads N` из копии `rc_copy` с каталогом сборки `G:/tmp/physx/rc-build`, все с кодом 0. Каждый прогон — четыре
+прохода сцены в порядке `Off`, `Exact`, `Exact`, `Off` с warmup 120 и measured 240 шагов на проход и `fixed_dt`
+0,016666668: однопоточный контроль Off и параллельный Exact снимаются в одном прогоне при заданном числе потоков
+пула. Поля сводки — `speedup`, `exact_parallel_collision_calls`, `off_parallel_collision_calls`,
+`repeated_runs_match` и `off_exact_state_match` (`playground/standalone/playground.cpp:515-516`), заголовок
+`steps.csv` — `playground/standalone/playground.cpp:484`. В headless-режиме приложение само создаёт каталог
+`results` и пишет лог в `results/diagnostic-<tick>-<pid>.log` (`playground/standalone/playground.cpp:1822`),
+поэтому stdout прогонов пуст и числа берутся из `summary.json` и `steps.csv`.
+
+| Потоков пула | Off: mean / median, мс | Exact: mean / median, мс | Ускорение Exact против точки 1 | Выигрыш Exact против Off | Коллизий параллельно: Exact / Off |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 15,55 / 15,45 | 15,58 / 15,36 | 1,00 | −0,2 % | 0 / 0 |
+| 2 | 15,38 / 15,32 | 8,81 / 8,77 | 1,77 | 42,7 % | 480 / 0 |
+| 3 | 15,36 / 15,29 | 6,62 / 6,54 | 2,35 | 56,9 % | 480 / 0 |
+| 4 | 15,36 / 15,30 | 5,49 / 5,39 | 2,84 | 64,3 % | 480 / 0 |
+| 5 | 15,43 / 15,35 | 5,35 / 5,26 | 2,91 | 65,3 % | 480 / 0 |
+| 6 | 15,40 / 15,34 | 5,20 / 5,15 | 3,00 | 66,2 % | 480 / 0 |
+| 7 | 15,75 / 15,55 | 5,07 / 5,04 | 3,07 | 67,8 % | 480 / 0 |
+| 8 | 16,22 / 15,67 | 4,95 / 4,87 | 3,15 | 69,5 % | 480 / 0 |
+
+Три факта из этой таблицы. Первый: форма кривой сцены повторяет форму кривой жидкости — обе выходят на плато после
+шести потоков, у сцены 3,00, 3,07 и 3,15, у решателя жидкости 3,16, 3,26 и 3,34 у контроля; прирост между шестью и
+восемью составляет 5,0 % у сцены и 5,7 % у жидкости. Оговорка про знаменатель: ускорение здесь — отношение
+`exact_mean` точки 1 к `exact_mean` данной точки, тогда как в таблице жидкости оно считалось от медианы mean одного
+потока той же сборки, поэтому числа двух таблиц не сравниваются между собой, сравнивается только форма.
+Выигрыш Exact против Off растёт монотонно — 42,7, 56,9, 64,3, 65,3, 66,2, 67,8 и 69,5 % — но после четырёх потоков
+прирост меньше двух процентных пунктов на точку. Второй: оба инварианта сошлись во всех восьми прогонах —
+`repeated_runs_match` и `off_exact_state_match` истинны, то есть повтор прохода даёт то же состояние и
+однопоточный контроль совпадает с параллельным по состоянию при всех восьми значениях потоков. Это иначе, чем у
+решателя жидкости, где пресет менял хеш состояния между сборками (риск ниже): здесь сравниваются два режима одного
+бинарника, а не две сборки. Третий: параллельные вызовы коллизий дают 0 при одном потоке и ровно 480 при двух…восьми,
+а в контроле Off — ноль везде; 480 это два прохода Exact по 240 измеренных шагов, то есть счётчик считает шаги, а не
+вызовы на шаг.
+
+Факт, который надо держать в голове при чтении контроля: однопоточный `Off` не постоянен по точкам — 15,36 мс при
+трёх и четырёх потоках против 16,22 мс при восьми, то есть на 5,6 % медленнее. По числам причина не установлена, а
+контроль не должен зависеть от `--threads`, потому что в режиме Off параллельных коллизий ноль. Рабочая гипотеза —
+пул рабочих потоков создаётся до разбора режима и добавляет шум в контрольный проход; проверка требует замера
+контроля при разных значениях capacity и чтения кода инициализации пула, поэтому контрольные значения приведены как
+есть, без нормировки, и риск записан в раздел 6.
+
 ## 6. Риски замеров
 
 - **Игр нет.** Главные замеры на этом стенде невозможны: Steam не установлен, каталогов `steamapps` нет. Всё
@@ -224,6 +286,28 @@ flowchart LR
   вообще не линкует, тоже отличается. Признак — строка компиляции в `build.ninja`, а не хеш.
 - **Шумный фон не виден панели.** Панель не читает свободную память и VRAM, поэтому фон фиксируется вручную; без этой
   строки разница между «до» и «после» может оказаться просто другим фоновым процессом.
+- **Контроль Off не постоянен по точкам базиса сцены.** Однопоточный проход в режиме Off даёт 15,36 мс при трёх и
+  четырёх потоках пула и 16,22 мс при восьми — на 5,6 % медленнее, хотя параллельных коллизий в Off ноль во всех
+  восьми прогонах. Числа ускорения в таблице сцены считаются от `exact_mean` точки 1, поэтому этот рост входит и в
+  числитель, и в знаменатель и на ускорение почти не влияет, но сравнивать контрольные прогон с прогоном между
+  собой нельзя без замера фона. Причина по числам не установлена: рабочая гипотеза — пул рабочих потоков
+  инициализируется до разбора режима. Проверка — замер контроля при разных значениях capacity и чтение кода
+  инициализации пула; оба шага не сделаны, поэтому риск остаётся открытым.
+- **Путь к ассету арены зашит и рассчитан на плоский релизный расклад.** `playground/standalone/legacy_scene.h:12`
+  содержит `folder="../../assets/minigame/arena/"`, а `:16` требует `arena.uxb` по этому пути. Релизный расклад
+  апстрима ему соответствует (`tools/release.py:20` — `APP_FOLDER = "UnhobbleX-files"`, `:22` —
+  `STANDALONE_PATH = "playground/build/StandalonePlayground.exe"`, `:29-31` — ассет в `assets/minigame/arena/`), но
+  генератор Visual Studio добавляет подкаталог конфигурации, и относительный путь съезжает на уровень. Машинный
+  признак — строка «Mini-game arena missing at assets/minigame/arena/arena.uxb» в `results/diagnostic-*.log` при
+  нуле ошибок сборки; на стенде это снято перекладкой ассетов в `rc_copy/playground/assets/minigame/arena/`, после
+  чего self-test дал код 0. Правка кода (относительный путь от каталога исполняемого файла или поиск рядом) ждёт
+  явного слова хозяина.
+- **`--graphics-test` зависит от драйвера выдачи, а не от кода.** Контекст создаётся с `PIXELFORMATDESCRIPTOR` и
+  `wglCreateContext` без запроса версии GL и без `wglChoosePixelFormat`
+  (`playground/standalone/playground.cpp:1529-1532`), поэтому на стенде, где выдачу держат Intel HD 4600 и
+  RDP-адаптер, прогон даёт код 1 и «Driver lacks the OpenGL shader/framebuffer functions». Это ограничение стенда:
+  на машине с реальной выдачей та же сборка может пройти проверку, и наоборот «проверка не пройдена» в дефект кода
+  делать нельзя.
 - **32-битное адресное пространство.** Вытеснение выделенной памяти в процесс игры даёт задержки, а не отказ, поэтому
   нехватка памяти проявится как рост миллисекунд, а не как падение.
 - **Бенч потоков масштабирует только решатель.** `IndependentFluidBench` создаёт мир как `World world(12)`
@@ -232,6 +316,7 @@ flowchart LR
   жидкости (`playground/independent/fluid_solver.h:70`). На этом стенде мир получает одиннадцать работников на четыре
   ядра, поэтому числа этого бенча описывают решатель, а не сцену целиком (находка W10-21). Базис сцены снимается
   `StandalonePlayground --particles 12000 --threads N`, где `--threads` доходит до `settings.threads`
-  (`playground/standalone/playground.cpp:1807`).
+  (`playground/standalone/playground.cpp:1807`); он снят 2026-12-21 по восьми точкам, числа и кривая ускорения —
+  раздел 5.
 - **Гейт простоя не отменяется.** Прогон «заодно» с другой задачей ломает и правило хозяина, и сопоставимость чисел:
   оба прогона нужно вести в простое и с ручным замером фона.
