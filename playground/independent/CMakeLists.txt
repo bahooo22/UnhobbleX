@@ -13,10 +13,22 @@ set(GENERATE_DEBUG_SYMBOLS OFF CACHE BOOL "" FORCE)
 # Link the same static MSVC runtime into the mini-game and Jolt.
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set(USE_STATIC_MSVC_RUNTIME_LIBRARY ON CACHE BOOL "" FORCE)
-set(USE_AVX OFF CACHE BOOL "" FORCE)
-set(USE_AVX2 OFF CACHE BOOL "" FORCE)
-set(USE_F16C OFF CACHE BOOL "" FORCE)
-set(USE_FMADD OFF CACHE BOOL "" FORCE)
+# Jolt enables /Wall /WX by default; on Windows SDK 10.0.28000 that fails the build on C4865 from
+# wingdi.h and winuser.h, a system-header warning that says nothing about this project's code.
+set(ENABLE_ALL_WARNINGS OFF CACHE BOOL "" FORCE)
+# -DUX_NATIVE=ON builds Jolt with the SIMD extensions of the host CPU; the stand is Haswell, so AVX2, FMA and F16C.
+option(UX_NATIVE "Build Jolt with the host CPU SIMD extensions" OFF)
+if (UX_NATIVE)
+    set(USE_AVX ON CACHE BOOL "" FORCE)
+    set(USE_AVX2 ON CACHE BOOL "" FORCE)
+    set(USE_F16C ON CACHE BOOL "" FORCE)
+    set(USE_FMADD ON CACHE BOOL "" FORCE)
+else()
+    set(USE_AVX OFF CACHE BOOL "" FORCE)
+    set(USE_AVX2 OFF CACHE BOOL "" FORCE)
+    set(USE_F16C OFF CACHE BOOL "" FORCE)
+    set(USE_FMADD OFF CACHE BOOL "" FORCE)
+endif()
 FetchContent_Declare(JoltPhysics
     GIT_REPOSITORY https://github.com/jrouwe/JoltPhysics.git
     GIT_TAG 0373ec0dd762e4bc2f6acdb08371ee84fa23c6db
