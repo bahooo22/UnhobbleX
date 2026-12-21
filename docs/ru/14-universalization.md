@@ -118,32 +118,39 @@ PhysX движком Chaos как дефолтом с версии 5.0, поэт
 Барьеров три, и все три измерены, а не названы.
 
 Первый — адреса внутри ядра. В `loader/*.c`, `*.cpp`, `*.h` и `*.inl` найдено **901 захардкоженный адрес** вида
-`0x15CE60`. Именованных макросов семь: `RVA_CE60` и `RVA_CTOR` в [loader/par.c:45](../../loader/par.c#L45) и
-[loader/par.c:46](../../loader/par.c#L46), четыре макроса 2.7.3 через `R273(...)` в
-[loader/par_273.c:71](../../loader/par_273.c#L71) … [loader/par_273.c:74](../../loader/par_273.c#L74) и
+`0x15CE60`, то есть `0x` и пять шестнадцатеричных цифр и более. Именованных макросов семь: `RVA_CE60` и
+`RVA_CTOR` в [loader/par.c:45](../../loader/par.c#L45) и [loader/par.c:46](../../loader/par.c#L46), четыре макроса
+2.7.3 через `R273(...)` в [loader/par_273.c:71](../../loader/par_273.c#L71) … [loader/par_273.c:74](../../loader/par_273.c#L74) и
 `RVA_CREATEFLUID` в [loader/par_bl2.c:459](../../loader/par_bl2.c#L459). Остальные адреса живут в таблицах вариантов
 и в адаптерах, где они привязаны к конкретному ядру по размеру файла.
 
-Второй — inline asm. В `loader/` найдено **74 вхождения `__asm`**, например
-[loader/me_shard_sleep.h:98](../../loader/me_shard_sleep.h#L98), [loader/par.c:172](../../loader/par.c#L172),
-[loader/par.c:803](../../loader/par.c#L803) и три блока в [loader/par_273_dyn.c:91](../../loader/par_273_dyn.c#L91).
+Второй — inline asm. В `loader/` найдено **76 вхождений `__asm`** в 74 строках: в одной строке их три,
+остальные по одному. Примеры — [loader/me_shard_sleep.h:98](../../loader/me_shard_sleep.h#L98),
+[loader/par.c:172](../../loader/par.c#L172), [loader/par.c:803](../../loader/par.c#L803), три блока в одной строке
+[loader/par_273_nbr.c:290](../../loader/par_273_nbr.c#L290) и 18 блоков в файле [loader/par_273_dyn.c:91](../../loader/par_273_dyn.c#L91).
 MSVC не компилирует x86-синтаксис `__asm` в x64, поэтому x64-вариант loader'а требует переписывания этих мест на
 интринсики или выноса в 32-битного помощника. Сборка при этом одна:
 [loader/build.bat:13](../../loader/build.bat#L13) — один вызов `cl /nologo /O2 /MT /EHsc /LD /W3` на 35 единиц
 перевода в `PhysXLoader.dll`.
 
-Третий — закрытый перечень игр, продублированный в двух копиях. В
+Третий — закрытый перечень игр, продублированный в трёх копиях. В
 [loader/par_ctl.h:19](../../loader/par_ctl.h#L19) … [loader/par_ctl.h:26](../../loader/par_ctl.h#L26) лежат восемь
-констант `PC_GAME_NONE` … `PC_GAME_ARKHAM_CITY`, вне этого заголовка их 28 использований, а inline-функции
+констант `PC_GAME_NONE` … `PC_GAME_ARKHAM_CITY`, вне этого заголовка они встречаются в 31 строке (28 в
+`loader/*.c` и `*.cpp`, 3 в `mafia_query_cache.h`, `me_shard_sleep.h` и `par_overlay.h`), а inline-функции
 [loader/par_ctl.h:111](../../loader/par_ctl.h#L111) и [loader/par_ctl.h:114](../../loader/par_ctl.h#L114) решают,
-какая игра получает Pro Max и какая Enhanced. Те же решения продублированы в панели:
+какая игра получает Pro Max и какая Enhanced. Вторая копия — оверлей: те же восемь id как `OVL_GAME_*` в
+[loader/par_overlay.h:131](../../loader/par_overlay.h#L131) … [loader/par_overlay.h:138](../../loader/par_overlay.h#L138),
+разбор по ним в [loader/par_overlay.c:622](../../loader/par_overlay.c#L622), а согласие с `PC_GAME_*` держит
+`C_ASSERT` в [loader/par_overlay_gfx.c:36](../../loader/par_overlay_gfx.c#L36). Третья копия — панель:
 [tools/UnhobbleX/Modes.cs:22](../../tools/UnhobbleX/Modes.cs#L22) — восемь констант `GameId`,
 [tools/UnhobbleX/Modes.cs:95](../../tools/UnhobbleX/Modes.cs#L95) — `OffersEnhanced`,
 [tools/UnhobbleX/Modes.cs:98](../../tools/UnhobbleX/Modes.cs#L98) — `OffersProMax` только для Mirror's Edge и
 Borderlands 2, [tools/UnhobbleX/Modes.cs:101](../../tools/UnhobbleX/Modes.cs#L101) — `AdaptiveDefault` только для
-Borderlands 2. Каталог сцен `SceneCatalog.json` — 58 элементов с ключами `Id`, `Game`, `Kind`, `Name`, `Route`,
+Borderlands 2. Расхождение первой и третьей копий ловит тест [scripts/mode_switch_test.cs:237](../../scripts/mode_switch_test.cs#L237): он
+разбирает `#define PC_GAME_*` из заголовка и сверяет с `GameId`. Каталог сцен `SceneCatalog.json` — 58 элементов с ключами `Id`, `Game`, `Kind`, `Name`, `Route`,
 `Description`, `MinimumSeconds` и `Verified`; поле `Game` принимает девять значений, а `Verified` — 14 истины и
-44 лжи. Решения по имени вместо каталога: 34 сравнения `_stricmp` в `loader/`.
+44 лжи. Решения по имени вместо каталога: 34 сравнения `_stricmp` в `loader/*.c` и `*.cpp` и ещё одно в
+[loader/me_shard_sleep.h:372](../../loader/me_shard_sleep.h#L372).
 
 Отдельно стоит эвристика потоков: [tools/UnhobbleX/Cores.cs:22](../../tools/UnhobbleX/Cores.cs#L22) форсирует
 `min(12, logical)` для Metro и Cryostasis, то есть на стенде 4 ядра / 8 потоков даёт восемь потоков на четыре
@@ -156,10 +163,10 @@ Borderlands 2. Каталог сцен `SceneCatalog.json` — 58 элемент
 
 | Направление | Что меняется | Цена по замеру | Что даёт |
 | --- | --- | --- | --- |
-| Обобщение перечня игр | `PC_GAME_*`, `GameId`, каталог сцен | четыре места, восемь констант | новая игра без правки протокола |
-| Каталог сцен вместо имён | `SceneCatalog.json`, 34 сравнения `_stricmp` | 58 сцен, девять значений `Game` | запуск произвольного процесса |
+| Обобщение перечня игр | `PC_GAME_*`, `OVL_GAME_*`, `GameId`, каталог сцен | три копии перечня, в каждой по восемь констант | новая игра без правки протокола |
+| Каталог сцен вместо имён | `SceneCatalog.json`, 34 сравнения `_stricmp` в `.c`/`.cpp` | 58 сцен, девять значений `Game` | запуск произвольного процесса |
 | Хук через импорт-таблицу | путь подстановки `PhysXLoader.dll` | четыре ступени поиска ядра | игра без подставной DLL в папке |
-| x64-вариант loader'а | 74 блока `__asm`, одна сборка `cl /LD` | 74 места | x64-игра и 64-битное адресное пространство |
+| x64-вариант loader'а | 76 вхождений `__asm`, одна сборка `cl /LD` | 76 мест | x64-игра и 64-битное адресное пространство |
 | Сигнатурный резолвер | 901 адрес, таблица `g_variants` | 901 адрес, 11 ядер | любое ядро 2.x без ручной работы |
 
 Сигнатурный резолвер — самое дорогое и самое полезное направление, потому что именно оно превращает «одиннадцать
@@ -227,14 +234,14 @@ E1 … E4 закрыты замерами этого дня и этим доку
 
 | Код | Находка | Место | Серьёзность |
 | --- | --- | --- | --- |
-| E-01 | Перечень игр закрыт и продублирован в двух копиях, новая игра требует правки четырёх мест | `loader/par_ctl.h:19-26`, `tools/UnhobbleX/Modes.cs:22` | средняя |
+| E-01 | Перечень игр закрыт и продублирован в трёх копиях, новая игра требует правки каждой копии плюс каталог сцен | `loader/par_ctl.h:19-26`, `loader/par_overlay.h:131-138`, `tools/UnhobbleX/Modes.cs:22` | средняя |
 | E-02 | 901 адрес внутри ядра, каждое новое ядро — ручная работа по снятию адресов | `loader/par.c:918-960` | высокая |
-| E-03 | 74 блока inline asm делают x64-сборку невозможной без переписывания | `loader/par_273_dyn.c:91` | высокая |
+| E-03 | 76 блоков inline asm в 74 строках делают x64-сборку невозможной без переписывания | `loader/par_273_dyn.c:91` | высокая |
 | E-04 | Каталог сцен привязан к девяти значениям поля `Game`, 44 из 58 сцен не помечены проверенными | `SceneCatalog.json` | средняя |
 | E-05 | Эвристика потоков форсирует 12 для Metro и Cryostasis, то есть восемь потоков на четырёх ядрах стенда | `tools/UnhobbleX/Cores.cs:22` | средняя |
 | E-06 | PhysX 3.x и старше имеют другой ABI, хуки 2.x неприменимы | раздел 3 | граница проекта |
 | E-07 | Пакет Unity DOTS «Unity Physics» не является PhysX, несмотря на название | раздел 3 и раздел 8 | справка |
-| E-08 | Решения принимаются по имени модуля или процесса, а не по каталогу сцен | 34 сравнения `_stricmp` в `loader/` | средняя |
+| E-08 | Решения принимаются по имени модуля или процесса, а не по каталогу сцен | 34 сравнения `_stricmp` в `loader/*.c` и `*.cpp` | средняя |
 
 ## 10. Вопросы апстриму
 
