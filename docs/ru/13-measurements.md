@@ -98,6 +98,7 @@ flowchart LR
 | Поиск `ffmpeg` | файл есть в `C:\ffmpeg\bin`, сборка N-126242-geb0bfa852e, в PATH его нет; панель находит по запасному пути, сценарии — нет | находка W9-21 в `docs/ru/09-scripts-and-scenes.md` |
 | Перечисление DXGI-адаптеров | в `loader/` и `tools/` отсутствует: совпадения только во внешнем тестовом фреймворке Jolt | раздел 16 `docs/ru/07-overlay.md` |
 | SSE4.1 и AVX в собранном loader | в `PhysXLoader.dll` четыре вхождения `roundsd` (66 0F 3A 0B) и шесть `cvtsd2ss` (F2 0F 2D); AVX-интринсиков в исходниках нет — ноль `_mm256`, `_mm512`, `__AVX2__`; SSE4.1 включается только при бите 19 CPUID (`loader/par_273.c:504`) | `G:/tmp/physx/sse41_scan.txt`, чтение кода |
+| Апстрим Jolt и pinned коммит | доступ к сети есть, а pin совпадает с фактом: исходники в `playground/build/independent-ninja/_deps/joltphysics-src` стоят на HEAD `0373ec0dd762e4bc2f6acdb08371ee84fa23c6db`, ровно как в `playground/independent/CMakeLists.txt:34`; `git ls-remote` апстрима вернул HEAD `db80c26d7d063594d6e6151f452a262afa468c58`, то есть повторная сборка не упрётся в загрузку Jolt | `G:/tmp/physx/jolt_probe.txt`, проверка 2026-12-21 09:54 |
 
 ## 5. Таблица «до и после»: потоки и пресет AVX2
 
