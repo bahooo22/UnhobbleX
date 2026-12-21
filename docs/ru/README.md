@@ -22,7 +22,7 @@
 | W8 | [08-panel.md](08-panel.md) | `tools/UnhobbleX/*.cs` — 15 файлов, 9 839 строк: `Program`, `MainForm`, `Block`, `ModeView`, `Installer`, `GameDiscovery`, `SceneLauncher`, `BenchmarksView`, `OverlayConfig`, `ShortcutSettings`, `CpuTopology` | готово |
 | W9 | [09-scripts-and-scenes.md](09-scripts-and-scenes.md) | `scripts/*.ps1`, `tools/*.ps1/.py`, `SceneCatalog.json`, `release/` | готово |
 | W10 | [10-playground.md](10-playground.md) | `playground/standalone/*` — 80 файлов, 7 659 строк, `playground/independent/*` — 12 файлов, 635 строк: `phys.h`, `phys_jolt.cpp`, `ip::Fluid`, `ClothSolver`, `WorkerPool`, сцены, self-test | готово |
-| W11 | [11-findings.md](11-findings.md) | сводный реестр: 143 находки десяти волн, десять тематических групп, красный список из двенадцати, десять расхождений с README, двенадцать вопросов апстриму | готово |
+| W11 | [11-findings.md](11-findings.md) | сводный реестр: 145 находок десяти волн, десять тематических групп, красный список из двенадцати, десять расхождений с README, двенадцать вопросов апстриму | готово |
 
 Отдельные документы поддержки стенда:
 
