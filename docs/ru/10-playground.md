@@ -1087,7 +1087,9 @@ flowchart LR
 
 - `INTERPROCEDURAL_OPTIMIZATION ON` для целей, статический CRT MSVC (`/MT`), то есть exe самодостателен.
 - Jolt подключается через `FetchContent` с pin `0373ec0dd762e4bc2f6acdb08371ee84fa23c6db` и `SOURCE_SUBDIR Build`
-  (`playground/independent/CMakeLists.txt:32-36`) — сети нет, конфигурация падает.
+  (`playground/independent/CMakeLists.txt:32-36`). На стенде сеть есть и конфигурация проходит: исходники
+  легли ровно на pinned-коммит (`docs/ru/13-measurements.md:102`), а падение пришло позже — на компиляции
+  целей Jolt, в следующем буллете.
 - Флаги AVX, AVX2, F16C, FMADD выключены в ветке по умолчанию (`playground/independent/CMakeLists.txt:27-30`);
   с 2026-12-21 они включаются опцией `-DUX_NATIVE=ON` (`:20-25`).
 - `/Wall /WX` в этом файле не задан: строгость приходит из fetched-цели Jolt, и именно из-за неё сборка на стенде
