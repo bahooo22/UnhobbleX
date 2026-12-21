@@ -208,7 +208,7 @@ graph TD
 | `tools/UnhobbleX/Benchmarks.cs` | 1 324 | прогоны, запись метрик, блокировка режима на время замера |
 | `tools/UnhobbleX/Scenes.cs` | 833 | тест-сцены, кнопка «прогнать сценарий» |
 | `tools/UnhobbleX/Overlay.cs` | 336 | переключатель и позиция оверлея на стороне панели |
-| `tools/UnhobbleX/BenchmarkVideo.cs` | 283 | склейка видео замера, требует `ffmpeg` |
+| `tools/UnhobbleX/BenchmarkVideo.cs` | 283 | склейка видео замера, находит `ffmpeg` в трёх ступенях |
 | `tools/UnhobbleX/RunExplanation.cs` | 270 | объяснение, почему прогон не получился |
 | `tools/UnhobbleX/Modes.cs` | 265 | чистая логика режимов: что игра предлагает, что пишет в блок |
 | `tools/UnhobbleX/OverlayPicker.cs`, `Shortcuts.cs` | 231 + 231 | выбор позиции карточки, редактор клавиш |
