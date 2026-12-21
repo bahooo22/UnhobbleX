@@ -20,7 +20,7 @@
 | W6 | [06-loader-arc-mafia-metro-me.md](06-loader-arc-mafia-metro-me.md) | `par_cloth.c`, `mafia_*.cpp/.h`, `par_metro_take.c`, `me_*.h`, `par_me_effects.cpp` — 17 файлов, 5 262 строки | готово |
 | W7 | [07-overlay.md](07-overlay.md) | `par_overlay.c/.h`, `par_overlay_gfx.c/.h`, `par_overlay_dxgi.c`, `par_overlay_state.c/.h`, `par_overlay_font.h`, `par_shortcuts.h` — 9 файлов, 3 148 строк | готово |
 | W8 | [08-panel.md](08-panel.md) | `tools/UnhobbleX/*.cs` — 15 файлов, 9 839 строк: `Program`, `MainForm`, `Block`, `ModeView`, `Installer`, `GameDiscovery`, `SceneLauncher`, `BenchmarksView`, `OverlayConfig`, `ShortcutSettings`, `CpuTopology` | готово |
-| W9 | [09-scripts-and-scenes.md](09-scripts-and-scenes.md) | `scripts/*.ps1`, `tools/*.ps1/.py`, `SceneCatalog.json`, `release/` | готово |
+| W9 | [09-scripts-and-scenes.md](09-scripts-and-scenes.md) | `scripts/`, `tools/*.ps1`, `tools/*.py`, `tools/*.bat`, `tools/*.cs`, `SceneCatalog.json`, `release/` — 34 файла, 5 577 строк | готово |
 | W10 | [10-playground.md](10-playground.md) | `playground/standalone/*` — 80 файлов, 7 659 строк, `playground/independent/*` — 12 файлов, 647 строк: `phys.h`, `phys_jolt.cpp`, `ip::Fluid`, `ClothSolver`, `WorkerPool`, сцены, self-test | готово |
 | W11 | [11-findings.md](11-findings.md) | сводный реестр: 145 находок десяти волн, одиннадцать тематических групп, красный список из двенадцати, десять расхождений с README, двенадцать вопросов апстриму | готово |
 
