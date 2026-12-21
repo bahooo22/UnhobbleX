@@ -1009,6 +1009,7 @@ radius`, импульс не больше `0.10 * radius / dt`, ускорени
 | `PXPAR_CITY_CLOTH_MODE` | `1` | фикстура City: включить панель и фиксированный бюджет 70 |
 | `PXPAR_CITY_CLOTH_POOL` | `0` | не переносить задачи ткани City на пул |
 | `PXPAR_CITY_CLOTH_HALF` | `1` | разрешить half-rate внутри фикстуры |
+| `PXPAR_CITY_CLOTH_TEST` | `1` | фикстура City: срабатывает только при имени процесса `minisim.exe` и подставляет идентичность Gotham (`par_cloth.c:1197`) |
 
 Файлы-маркеры тканевого контура (лежат рядом с loader'ом, в `g_ctl->dir`): `par_nocloth.txt` — весь хук ткани
 выключен; `par_noclothwake.txt` — ткань, созданная спящей, остаётся спящей; `par_noclothsplit.txt` и

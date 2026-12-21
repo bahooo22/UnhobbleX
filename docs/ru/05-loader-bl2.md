@@ -1005,6 +1005,7 @@ standby в scratch-буферы передачи. Все входы в чужо�
 | `PXPAR_BL2_SIMPLE_BIRTHS` | `par_bl2_liquid.cpp` | прямые рождения в простой пул |
 | `PXPAR_BL2_POOL_MAX` | `par_bl2_live.c` | потолок пула эффектов |
 | `PXPAR_BL2_ADAPTIVE` | `par_bl2_liquid.cpp` | адаптивный контроллер качества |
+| `PXPAR_BL2_ADAPTIVE_60` | `par_ctl.c:59` | режим адаптивного качества 60 FPS: включён, если переменная не задана или равна `1`, `0` выключает его до хуков |
 | `PXPAR_BL2_GOO_PRESSURE` | `par_bl2_liquid.cpp` | контроллер давления слотов |
 | `PXPAR_BL2_GOO_SLEEP` | `par_bl2_liquid.cpp` | перевод goo в покой |
 | `PXPAR_BL2_GOO_DOZE` | `par_bl2_liquid.cpp` | полусон вместо сна |
@@ -1014,6 +1015,19 @@ standby в scratch-буферы передачи. Все входы в чужо�
 | `PXPAR_BL2_GOO_SPLASH` | `par_bl2_live_sparks.c` | дозаправка goo всплеском |
 | `PXPAR_BL2_GOO_HITS` | `par_bl2_live_sparks.c` | goo на физические попадания |
 | `PXPAR_BL2_GOO_SENTINEL` | `par_bl2_liquid.cpp` | сторож пула goo |
+| `PXPAR_BL2_GOO_SPEED` | `par_bl2_live_sparks.c:541` | множитель основной скорости goo, по умолчанию 2.25 |
+| `PXPAR_BL2_GOO_SPRAY` | `par_bl2_live_sparks.c:541` | множитель боковых компонентов скорости goo, по умолчанию 6 |
+| `PXPAR_BL2_GOO_SPREAD` | `par_bl2_live_sparks.c:541` | множитель радиуса разлёта goo, по умолчанию 1.5 |
+| `PXPAR_BL2_RESERVE` | `bl2_liquid_reserve.h:67` | `1` включает резерв слотов в sync-хуке, по умолчанию выключен, разбор в разделе 13 |
+| `PXPAR_BL2_RESERVE_LOW` | `bl2_liquid_reserve.h:72` | нижняя граница полосы резерва, по умолчанию 2048, диапазон 1..65535 |
+| `PXPAR_BL2_RESERVE_HIGH` | `bl2_liquid_reserve.h:73` | верхняя граница полосы резерва, по умолчанию 4096, диапазон 1..65535 |
+| `PXPAR_BL2_RESERVE_MAX_EVICT` | `bl2_liquid_reserve.h:74` | потолок eviction за sync, по умолчанию 2048 |
+| `PXPAR_BL2_RETIRE_MAX` | `bl2_liquid_reserve.h:75` | потолок retire за sync, по умолчанию 4096, значения ниже пола 256 поднимаются до него |
+| `PXPAR_BL2_BURST_MAX` | `bl2_liquid_reserve.h:76` | потолок адаптивного резерва, по умолчанию 8192 |
+| `PXPAR_BL2_NATIVE_FALLBACK` | `bl2_liquid_reserve.h:85` | `0` или `1`, по умолчанию 1: откат на самые старые нативные частицы |
+| `PXPAR_BL2_NATIVE_MIN_AGE_MS` | `bl2_liquid_reserve.h:78` | не трогать нативную частицу младше N миллисекунд, по умолчанию 500 |
+| `PXPAR_BL2_ACTIVE_MIN` | `bl2_liquid_reserve.h:83` | сколько немаркированных Live-частиц защищено от retirement и culling, `0` снимает защиту, мост ставит 16383 (`par_bl2_live.c:28`) |
+| `PXPAR_BL2_ACTIVE_MAX` | `bl2_liquid_reserve.h:84` | мягкий потолок активных частиц, `0` выключает, излишек идёт через нативный откат, мост ставит 20479 (`par_bl2_live.c:28`) |
 | `PXPAR_BL2_SPARK_SURFACES` | `par_bl2_live_sparks.c` | `1` включает искровой overlay |
 | `PXPAR_BL2_SPARK_MULTIPLIER`, `PXPAR_BL2_EMBER_MULTIPLIER` | `par_bl2_live_sparks.c` | нижние множители искр и углей |
 | `PXPAR_BL2_INTERACTIONS` | `par_bl2_liquid.cpp` | взаимодействия в решателе |
